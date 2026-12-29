@@ -420,22 +420,22 @@ fn aplicar(r: &ParaMotor) {
     // Chaves de teste do endereço (cliente anterior `frame-gate.js`, `adaptive-resolution.js`).
     if let ParaMotor::Opcao { chave, valor } = r {
         match chave.as_str() {
-            "do_jogo.fpsCap" => COMPASSO.with_borrow_mut(|c| {
+            "brpc.fpsCap" => COMPASSO.with_borrow_mut(|c| {
                 c.ritmo
                     .definir_teto(valor.as_u64().map_or(60, |v| v as u32));
             }),
-            "do_jogo.piso" => PISO.set(match valor.as_u64() {
+            "brpc.piso" => PISO.set(match valor.as_u64() {
                 Some(1) => mundo::chao::Piso::Leve,
                 Some(2) => mundo::chao::Piso::Completo,
                 _ => mundo::chao::Piso::Atual,
             }),
-            "do_jogo.adaptive" => {
+            "brpc.adaptive" => {
                 RESOLUCAO.with_borrow_mut(|r| r.ligada = valor.as_bool().unwrap_or(r.ligada))
             }
             _ => {}
         }
     }
-    let trocou_o_nivel = matches!(r, ParaMotor::Opcao { chave, .. } if chave == "do_jogo.nivel");
+    let trocou_o_nivel = matches!(r, ParaMotor::Opcao { chave, .. } if chave == "brpc.nivel");
     if trocou_o_nivel {
         crate::opcoes::receber(r);
         PISO.set(match crate::opcoes::atuais().nivel(super::celular()) {

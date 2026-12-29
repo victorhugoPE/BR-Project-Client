@@ -120,7 +120,7 @@ fn inverter_camera_vale_no_dedo() {
         let mut j = jogo(true);
         j.entrada(
             &ParaMotor::Opcao {
-                chave: "do_jogo.camInvert".into(),
+                chave: "brpc.camInvert".into(),
                 valor,
             },
             &Plano,
@@ -144,7 +144,7 @@ fn repor_camera_volta_a_inclinacao_e_o_zoom() {
     assert!((girada.1 - entrada.1).abs() > 1e-3, "a roda afastou");
     j.entrada(
         &ParaMotor::Opcao {
-            chave: "do_jogo.camReset".into(),
+            chave: "brpc.camReset".into(),
             valor: serde_json::json!(true),
         },
         &Plano,

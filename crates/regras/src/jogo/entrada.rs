@@ -141,10 +141,10 @@ impl Jogo {
                 }
             }
             // cliente anterior `resetToDefaultView` (botão "Repor câmera").
-            ParaMotor::Opcao { chave, .. } if chave == "do_jogo.camReset" => {
+            ParaMotor::Opcao { chave, .. } if chave == "brpc.camReset" => {
                 self.camera.vista_padrao()
             }
-            ParaMotor::Opcao { chave, valor } if chave == "do_jogo.camInvert" => {
+            ParaMotor::Opcao { chave, valor } if chave == "brpc.camInvert" => {
                 // o cliente anterior guarda como "1" ou "0"
                 self.controles.inverter = valor.as_bool().unwrap_or(valor.as_str() == Some("1"));
             }

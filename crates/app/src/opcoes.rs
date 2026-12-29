@@ -135,8 +135,8 @@ impl Opcoes {
             "postProcessEnabled" => {
                 self.passada_ligada = valor.as_bool().or(self.passada_ligada);
             }
-            "do_jogo.raiosDeSol" => booleano(valor, &mut self.raios_de_sol),
-            "do_jogo.nivel" => {
+            "brpc.raiosDeSol" => booleano(valor, &mut self.raios_de_sol),
+            "brpc.nivel" => {
                 self.nivel = match valor.as_str() {
                     Some("lite") => Some(Detalhe::Lite),
                     Some("medio") => Some(Detalhe::Medio),
@@ -144,7 +144,7 @@ impl Opcoes {
                     _ => None,
                 }
             }
-            "do_jogo.sombra" => {
+            "brpc.sombra" => {
                 self.tique = match valor.as_str() {
                     Some("passagem") => placa::Tique::Passagem,
                     Some("passos") => placa::Tique::Passos,
@@ -394,9 +394,9 @@ mod testes {
     fn a_passagem_da_sombra_no_celular_e_so_teste() {
         let o = Opcoes::default();
         assert!(o.passagem_da_sombra(false) && !o.passagem_da_sombra(true));
-        let o = com(&[("do_jogo.sombra", json!("passagem"))]);
+        let o = com(&[("brpc.sombra", json!("passagem"))]);
         assert!(o.passagem_da_sombra(true) && o.tique == placa::Tique::Passagem);
-        let o = com(&[("do_jogo.sombra", json!("passos"))]);
+        let o = com(&[("brpc.sombra", json!("passos"))]);
         assert!(!o.passagem_da_sombra(true) && o.tique == placa::Tique::Passos);
     }
 
@@ -494,18 +494,15 @@ mod testes {
         assert!(o.passada(false).is_some_and(|p| p.brilho && p.fxaa));
         assert_eq!(o.qualidade_da_sombra(true), Qualidade::Simples);
         assert_eq!(o.maximo_de_seres(70), 70);
-        let lite = com(&[("do_jogo.nivel", json!("lite"))]);
+        let lite = com(&[("brpc.nivel", json!("lite"))]);
         assert_eq!(lite.qualidade_da_sombra(true), Qualidade::Leve);
         assert_eq!(lite.qualidade_da_sombra(false), Qualidade::Leve);
         assert!(lite.passada(false).is_some_and(|p| !p.brilho && !p.fxaa));
         assert_eq!(lite.maximo_de_seres(70), SERES_NO_LITE);
-        let alto = com(&[("do_jogo.nivel", json!("avancado"))]);
+        let alto = com(&[("brpc.nivel", json!("avancado"))]);
         assert_eq!(alto.qualidade_da_sombra(true), Qualidade::Alta);
         assert_eq!(alto.maximo_de_seres(80), SERES_NO_AVANCADO);
-        let sem = com(&[
-            ("do_jogo.nivel", json!("avancado")),
-            ("shadows", json!(false)),
-        ]);
+        let sem = com(&[("brpc.nivel", json!("avancado")), ("shadows", json!(false))]);
         assert_eq!(sem.qualidade_da_sombra(true), Qualidade::Desligada);
     }
 }
