@@ -1,0 +1,95 @@
+/* A caixa de login e as janelas da seleção: vidro escuro da cor da sombra da árvore, letras da cor da luz e um só ouro.
+   As cores saem da imagem do cenário; nada de moldura, só um fio de luz na borda. */
+:root {
+  --ent-vidro: linear-gradient(180deg, rgba(47, 35, 19, .54), rgba(28, 20, 10, .66)); --ent-fechado: linear-gradient(180deg, rgba(43, 32, 17, .80), rgba(25, 18, 9, .88));
+  --ent-fio: rgba(255, 236, 196, .20); --ent-sombra: 0 18px 50px rgba(30, 18, 4, .34);
+  --ent-texto: #fbf1dc; --ent-calmo: #dccdae; --ent-ouro: #ecca86; --ent-campo: rgba(16, 10, 3, .34); --ent-campo-fio: rgba(255, 232, 186, .26);
+}
+#login-window::before { inset: 0; opacity: 1; border-radius: 6px; background: var(--ent-vidro); box-shadow: inset 0 0 0 1px var(--ent-fio), var(--ent-sombra); -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15); }
+/* A animação de chegada, se ficasse valendo depois do fim, isolaria a caixa do cenário e o vidro não desfocaria nada. */
+#login-window { animation-fill-mode: backwards; }
+#login-screen .login-cta { box-shadow: 0 0 0 3px rgba(26, 17, 6, .42), 0 0 0 4px rgba(236, 202, 134, .30), 0 8px 20px rgba(26, 16, 4, .30); }
+.login-head { border-color: var(--ent-fio); }
+.login-head-title { color: var(--ent-ouro); }
+#login-window:not([data-mode="register"]):not([data-mode="server"]) .login-head { display: none; }
+
+.login-field-label { font: 500 13px/15px Inter, 'Segoe UI', Tahoma, Arial, sans-serif; letter-spacing: 0; text-transform: none; color: var(--ent-calmo); }
+.login-field-box { background: var(--ent-campo); border-color: var(--ent-campo-fio); border-radius: 3px; box-shadow: none; }
+.login-field-box:focus-within { border-color: var(--ent-ouro); box-shadow: 0 0 14px rgba(236, 202, 134, .20); }
+.login-field-icon, .login-field-box:focus-within .login-field-icon, .login-eye, .login-eye[aria-pressed="true"] { color: var(--ent-ouro); opacity: .85; }
+.login-input { color: #fffaf0; }
+.login-input::placeholder { color: rgba(240, 226, 196, .58); }
+.login-remember, .login-status { color: var(--ent-texto); }
+.login-remember-box { border-radius: 3px; background: var(--ent-campo); border-color: var(--ent-campo-fio); }
+.login-error { color: #ff9a80 !important; }
+.login-alt { color: var(--ent-calmo); }
+
+.server-row { background: var(--ent-campo); border-color: var(--ent-ouro); border-radius: 3px; box-shadow: none; }
+.server-meta, .server-hint { color: var(--ent-calmo); }
+.saved-acc::before { opacity: 1; background: var(--ent-vidro); border: 1px solid var(--ent-fio); box-shadow: var(--ent-sombra); }
+.saved-acc-title { color: var(--ent-ouro); }
+.saved-acc-note, .saved-acc-remove, .saved-acc-close { color: var(--ent-calmo); }
+
+/* Logo maior, no meio entre o topo da página e o da caixa (a primeira linha da grade já é esse espaço). */
+#login-screen > .login-logo { align-self: center; margin: 0; width: min(300px, 36vw); }
+@media (max-height: 760px) { #login-screen > .login-logo { width: 210px; } }
+
+/* Sem o título, os campos ganham um pouco de folga. */
+@media (min-height: 601px) {
+  #login-window:not([data-mode="register"]):not([data-mode="server"]) { padding-top: 28px; padding-bottom: 24px; }
+  #login-main .login-field { margin-bottom: 18px; }
+  #login-main .login-field-box { height: 42px; }
+}
+/* Tela baixa (celular deitado): criar conta tem cinco campos, em duas colunas para os botões caberem. */
+@media (max-height: 600px) {
+  #login-window:not([data-mode="register"]):not([data-mode="server"]) { padding-top: 20px; padding-bottom: 18px; }
+  #login-main .login-field { margin-bottom: 14px; }
+  #login-main .login-field-box { height: 38px; }
+  #login-window[data-mode="register"] { width: min(640px, calc(100vw - 270px)); }
+  #login-window[data-mode="register"] #register-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+  #register-form > .login-field:first-child, #register-form > .login-status, #register-form > .login-cta-row { grid-column: 1 / -1; }
+}
+
+/* Som e pausa: dois losangos de linha fina, um dentro do outro. A área de toque é maior que o desenho. */
+#login-screen > .login-mute { left: 22px; bottom: 20px; width: 40px; height: 40px; color: #f0d79a; background: none; border: 0; box-shadow: none; }
+#login-screen > .login-pausa { left: 66px; }
+.login-mute::before, .login-mute::after { content: ''; position: absolute; left: 50%; top: 50%; z-index: -1; transform: translate(-50%, -50%) rotate(45deg); transition: border-color .2s, background .2s; }
+.login-mute::before { width: 25px; height: 25px; background: rgba(38, 28, 14, .56); border: 1px solid rgba(255, 236, 196, .42); }
+.login-mute::after { width: 20px; height: 20px; border: 1px solid rgba(255, 236, 196, .16); }
+.login-mute svg { width: 17px; height: 17px; }
+.login-mute:hover, .login-mute:focus-visible { color: #fff0c4; background: none; border: 0; }
+.login-mute:is(:hover, :focus-visible)::before { border-color: #ffe6a3; background: rgba(38, 29, 15, .82); }
+.login-mute.is-muted { color: #b9a87f; border: 0; }
+@media (pointer: coarse) { #login-screen > .login-mute { left: 16px; bottom: 14px; width: 44px; height: 44px; } #login-screen > .login-pausa { left: 60px; } }
+
+/* As janelas da seleção e da criação de personagem: o mesmo vidro, sem cantoneiras. */
+html.com-entrada :is(#charsel-overlay, #charcreate-overlay) { color: var(--ent-texto); }
+html.com-entrada :is(#charsel-overlay, #charcreate-overlay) :is(.cs-wnd, .cs-list.brpc-wnd) { border: 0 !important; border-radius: 6px !important; background: var(--ent-vidro) !important; box-shadow: inset 0 0 0 1px var(--ent-fio), var(--ent-sombra) !important; -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15); opacity: 1 !important; }
+html.com-entrada :is(#charsel-overlay, #charcreate-overlay) .cs-corner { display: none; }
+html.com-entrada :is(#charsel-overlay, #charcreate-overlay) .cs-title { background: none; border-bottom: 1px solid var(--ent-fio); }
+html.com-entrada :is(#charsel-overlay, #charcreate-overlay) .cs-title-text { color: var(--ent-ouro); }
+html.com-entrada :is(#charsel-overlay, #charcreate-overlay) .cs-cards { background: none; }
+html.com-entrada :is(#charsel-overlay, #charcreate-overlay) :is(.cs-lbl, .cs-split, .cs-counter, .cs-card-class, .cs-card-slot) { color: var(--ent-calmo); }
+html.com-entrada :is(#charsel-overlay, #charcreate-overlay) .cs-card.is-selected { background: rgba(255, 226, 160, .14); border-left-color: var(--ent-ouro); }
+html.com-entrada :is(#charsel-overlay, #charcreate-overlay) .cs-select { background: var(--ent-campo); border-color: var(--ent-campo-fio); border-radius: 3px; }
+html.com-entrada :is(#charsel-overlay, #charcreate-overlay) .cs-btn { border-radius: 3px; border-color: var(--ent-campo-fio); background: var(--ent-campo); color: var(--ent-texto); }
+html.com-entrada :is(#charsel-overlay, #charcreate-overlay) .cs-danger { background: rgba(122, 38, 24, .55); }
+/* A ficha do personagem marcado: losango, nome, classe, HP e MP, direto sobre a cena. */
+#charsel-overlay#charsel-overlay .cs-left.cs-ficha { background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.cs-ficha :is(.cs-title, .cs-namerow, .cs-classline, .cs-exp, .cs-split, .cs-gauges > :first-child) { display: none !important; }
+#charsel-overlay .cs-ficha .cs-body { padding: 2px 0 6px; }
+/* O losango na linha das barras, e não na do nome: o meio dele é o meio das duas. */
+#charsel-overlay .cs-ficha .cs-statrow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 5px; }
+#charsel-overlay .cs-ficha .cs-statrow > :first-child { grid-area: 2 / 1; align-self: center; margin: -10px 0; transform: scale(1.12); }
+.cs-ficha-coluna { display: contents; }
+#charsel-overlay .cs-ficha .cs-gauges { grid-area: 2 / 2; }
+.cs-ficha-cabeca { grid-area: 1 / 2; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; line-height: 1.15; text-shadow: 0 1px 2px #1a0e02, 0 0 3px #1a0e02, 0 0 8px rgba(26, 14, 2, .75); }
+.cs-ficha-cabeca b { min-width: 0; font-size: 15px; font-weight: 700; color: #fff8e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-ficha-cabeca span { flex: none; font-size: 12px; font-weight: 600; color: #f3d892; }
+#charsel-overlay .cs-ficha .cs-gauges > * > span:last-child > span { color: #fff !important; }
+#charsel-overlay .cs-ficha .cs-gauges > * { height: 15px !important; border-color: #17100a !important; border-radius: 1px !important; box-shadow: 0 0 0 1px rgba(226, 196, 138, .42), 0 2px 6px rgba(20, 10, 0, .55) !important; }
+#charcreate-overlay :is(.cc-item, .cc-class) { border-radius: 3px; }
+@media (pointer: coarse) {   /* o desfoque a cada quadro pesa na placa do celular: vidro mais fechado, sem ele */
+  #login-window::before, .saved-acc::before { background: var(--ent-fechado); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html.com-entrada :is(#charsel-overlay, #charcreate-overlay) :is(.cs-wnd, .cs-list.brpc-wnd) { background: var(--ent-fechado) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

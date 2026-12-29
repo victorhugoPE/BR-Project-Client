@@ -1,0 +1,41 @@
+/* Stacking order of the client, lowest first. Every z-index in css/ comes from
+   here; js/ still sets a few inline. Keep the numbers in step with them. */
+:root {
+  --z-under: -1;
+  --z-raise-1: 1;
+  --z-raise-2: 2;
+  --z-raise-3: 3;
+  --z-raise-5: 5;
+  --z-hud-pill: 10;
+  --z-world-overlays: 11;
+  --z-hud-bar: 12;
+  --z-panel: 13;
+  --z-toasts: 14;
+  --z-death-screen: 18;
+  --z-window-raised: 30;
+  --z-chat-voice: 36;
+  --z-dev-bar: 40;
+  --z-chat-filter: 50;
+  --z-desk-services: 900;
+  --z-gamepad: 9999;
+  --z-joystick: 10000;
+  --z-combat-wheel: 10002;
+  --z-consumables: 10003;
+  --z-utility-strip: 10004;
+  --z-mobile-corner: 10005;
+  --z-store-button: 10006;
+  --z-mobile-window: 10010;
+  --z-mobile-fullscreen: 10020;
+  --z-wheel-editor: 10021;
+  --z-inventory-wheel: 10025;
+  --z-over-fullscreen: 10030;
+  --z-inventory-sheet-head: 10035;
+  --z-item-detail: 10040;
+  --z-char-screen: 50000;
+  --z-diagnostics: 99999;
+  --z-confirm: 100000;
+  --z-portrait-warning: 999999;
+  --z-fullscreen-hint: 2147482000;
+  --z-loading: 2147483000;
+  --z-topmost: 2147483600;
+}

@@ -1,0 +1,43 @@
+/* friends, friend messages, block list and macros kept by the server. Everything here hangs from .ar-friends or .ar-friends-* */
+.ar-friends { max-height: calc(100dvh - 12px); font-size: 11px; color: #ece4d1; }
+body.mobile-mode .ar-friends.silent-dark { max-height: calc(100dvh - 48px); }
+.ar-friends .ar-friends-body { display: flex; flex-direction: column; gap: 6px; padding: 8px; box-sizing: border-box; min-height: 0; }
+.ar-friends-page { display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0; }
+.ar-friends-form { display: flex; gap: 6px; }
+.ar-friends-input { flex: 1; min-width: 0; height: 26px; box-sizing: border-box; padding: 0 6px; font-size: 11px; color: #ece4d1; background: rgba(12,11,9,0.85); border: 1px solid rgba(201,165,90,0.22); border-radius: 3px; outline: none; }
+.ar-friends-input:focus { border-color: rgba(201,165,90,0.6); }
+.ar-friends-list { flex: 1; min-height: 40px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; background: rgba(12,11,9,0.55); border: 1px solid rgba(201,165,90,0.22); border-radius: 4px; padding: 4px; }
+.ar-friends-row { display: flex; align-items: center; gap: 6px; padding: 2px; color: #a29c8e; }
+.ar-friends-on { color: #ece4d1; }
+.ar-friends-dot { width: 8px; height: 8px; border-radius: 50%; background: #5b574e; flex: none; }
+.ar-friends-on .ar-friends-dot { background: #6fcf6f; }
+.ar-friends-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.ar-friends-count { font-size: 10px; color: #a29c8e; }
+.ar-friends-empty { grid-column: 1 / -1; padding: 8px; text-align: center; color: #a29c8e; }
+.ar-friends-head { display: flex; align-items: center; gap: 8px; }
+.ar-friends-log { user-select: text; }
+.ar-friends-msg { padding: 1px 2px; overflow-wrap: anywhere; color: #7fd8ff; }
+.ar-friends-mine { color: #ece4d1; }
+.ar-friends-check { display: flex; align-items: center; gap: 6px; min-height: 26px; cursor: pointer; }
+.ar-friends-line { cursor: pointer; pointer-events: auto; }
+.ar-friends-ask { position: fixed; top: 22%; left: 50%; transform: translateX(-50%); width: 260px; box-sizing: border-box; padding: 12px; z-index: var(--z-over-fullscreen); background: rgba(22,19,15,0.97); border: 1px solid rgba(201,165,90,0.45); border-radius: 6px; font-family: -apple-system, "Segoe UI", sans-serif; }
+.ar-friends-asktext { margin-bottom: 10px; text-align: center; }
+.ar-friends-askbtns, .ar-friends-btns { display: flex; gap: 6px; }
+.ar-friends-askbtns > *, .ar-friends-btns > * { flex: 1; }
+.ar-friends-local { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10px; color: #e3c47e; }
+.ar-friends-local[hidden] { display: none; }
+.ar-friends-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: max-content; align-content: start; gap: 4px; }
+.ar-friends-cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 0; border: 1px solid transparent; border-radius: 3px; cursor: pointer; }
+.ar-friends-selected { border-color: #e3c47e; background: rgba(201,165,90,0.14); }
+.ar-friends-cell img { width: 32px; height: 32px; }
+.ar-friends-acronym { position: absolute; top: 23px; font-size: 9px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000; }
+.ar-friends-cellname { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9px; }
+.ar-friends-info { min-height: 14px; font-size: 10px; color: #a29c8e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ar-friends-meta { display: flex; gap: 6px; }
+.ar-friends-meta .ar-friends-input:last-child { flex: 0 0 52px; }
+.ar-friends-icon { width: 36px; height: 36px; flex: none; padding: 1px; background: rgba(12,11,9,0.8); border: 1px solid rgba(201,165,90,0.22); border-radius: 4px; cursor: pointer; }
+.ar-friends-icon img { width: 32px; height: 32px; }
+.ar-friends-lines { display: flex; flex-direction: column; gap: 3px; min-height: 60px; }
+.ar-friends-lines .ar-friends-input { flex: none; height: 24px; font-family: monospace; }
+.ar-friends-body > .ar-friends-input { flex: none; }
+.ar-friends-error { min-height: 14px; font-size: 10px; color: #f87171; }

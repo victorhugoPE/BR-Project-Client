@@ -1,0 +1,36 @@
+//! Magias, partículas, golpes, números, marcas no chão e fumaça, como no cliente anterior.
+mod aleatorio;
+pub mod animadas;
+pub mod cena;
+pub mod cercas;
+pub mod cubicos;
+mod desenho;
+pub mod do_mapa;
+pub mod efeito;
+pub mod emissor;
+pub mod empacotar;
+pub mod erro;
+pub mod evento;
+pub mod flecha;
+pub mod fonte;
+pub mod fumaca;
+mod luzes;
+mod magias;
+pub mod malhas;
+pub mod motor;
+mod nativo;
+pub mod neblina;
+pub mod npcs;
+pub mod numeros;
+pub mod particulas;
+pub mod plano;
+pub mod raios;
+mod sistema;
+pub mod tabelas;
+pub mod voo;
+
+pub use cena::{Cena, Corpo};
+pub use erro::ErroEfeitos;
+pub use evento::{Evento, Golpe};
+pub use motor::{Marco, Motor, Nivel};
+pub use sistema::Efeitos;

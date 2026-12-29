@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- First of all: shows a message and tells the server when the game cannot start. -->
+<script src="js/core/boot-guard.js"></script>
+<title>BR Project Client | Full Mobile | Interlude</title>
+<meta name="description" content="Cliente web de Lineage II Interlude, no celular e no PC.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/ui/branding/favicon-32.png">
+<link rel="apple-touch-icon" href="/ui/branding/apple-touch-icon.png">
+<!-- Prévia do link; o endereço e a imagem são da instalação (docs/PUBLICAR.md) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BR Project Client">
+<meta property="og:title" content="BR Project Client | Full Mobile | Interlude">
+<meta property="og:description" content="Cliente web de Lineage II Interlude, no celular e no PC.">
+<meta name="twitter:card" content="summary">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-touch-fullscreen" content="yes">
+<meta name="theme-color" content="#000000">
+<meta name="screen-orientation" content="landscape">
+<meta name="mobile-web-app-status-bar-style" content="black">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
+  }
+</script>
+<script>
+  // F5 com a chave da aba (brpc.resume): abre direto em "Reconectando…", sem a tela de login.
+  try {
+    const r = JSON.parse(sessionStorage.getItem('brpc.resume') || 'null');
+    if (r && typeof r.token === 'string' && r.token) document.documentElement.classList.add('brpc-resuming');
+  } catch {}
+</script>
+<link rel="stylesheet" href="css/00-layers.css">
+<link rel="stylesheet" href="css/10-base.css">
+<link rel="stylesheet" href="css/12-shell.css">
+<link rel="stylesheet" href="css/14-combat.css">
+<link rel="stylesheet" href="css/16-shortcuts.css">
+<link rel="stylesheet" href="css/18-inventory.css">
+<link rel="stylesheet" href="css/20-window-frame.css">
+<link rel="stylesheet" href="css/22-mobile-controls.css">
+<link rel="stylesheet" href="css/24-mobile-hud.css">
+<link rel="stylesheet" href="css/26-npc-dialog.css">
+<link rel="stylesheet" href="css/28-chat.css">
+<link rel="stylesheet" href="css/30-settings-panel.css">
+<link rel="stylesheet" href="css/32-mobile-gamepad.css">
+<link rel="stylesheet" href="css/34-target.css">
+<link rel="stylesheet" href="css/36-mobile-inventory.css">
+<link rel="stylesheet" href="css/38-radar.css">
+<link rel="stylesheet" href="css/40-chat-window.css">
+<link rel="stylesheet" href="css/42-market.css">
+<link rel="stylesheet" href="css/44-gold-window.css">
+<link rel="stylesheet" href="css/46-char-panel.css">
+<link rel="stylesheet" href="css/48-char-select.css">
+<link rel="stylesheet" href="css/50-char-create.css">
+<link rel="stylesheet" href="css/52-options.css">
+<link rel="stylesheet" href="css/54-valliance-store.css">
+<link rel="stylesheet" href="css/56-wheel-shortcuts.css">
+<link rel="stylesheet" href="css/58-game-windows.css">
+<link rel="stylesheet" href="css/60-admin-panel.css">
+<link rel="stylesheet" href="css/62-mobile-menu.css">
+<link rel="stylesheet" href="css/70-confirms.css">
+<link rel="stylesheet" href="css/71-pets.css">
+<link rel="stylesheet" href="css/72-forge.css">
+<link rel="stylesheet" href="css/73-player-state.css">
+<link rel="stylesheet" href="css/74-world-fx.css">
+<link rel="stylesheet" href="css/75-friends.css">
+<link rel="stylesheet" href="css/76-party-extra.css">
+<link rel="stylesheet" href="css/77-clan-extra.css">
+<link rel="stylesheet" href="css/78-castles.css">
+<link rel="stylesheet" href="css/79-stadium.css">
+<link rel="stylesheet" href="css/80-shop-extra.css">
+<link rel="stylesheet" href="css/81-community.css">
+<link rel="stylesheet" href="css/82-gm-tools.css">
+<link rel="stylesheet" href="css/83-fishing.css">
+<link rel="stylesheet" href="css/64-late-rules.css">
+<link rel="stylesheet" href="worldmap.css">
+<link rel="preload" href="/ui/fonts/Inter-latin-VF.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/ui/fonts/Cinzel-latin-VF.woff2" as="font" type="font/woff2" crossorigin>
+<script type="importmap">
+{ "imports": { "three": "./js/ponte/three.js" } }
+</script>
+<style>
+  /* --- cliente Web Client Login Overlay --- */
+  body.in-login-mode > *:not(#login-screen):not(canvas) {
+    display: none !important;
+  }
+
+  /* --- Login Screen (Valliance Web Client) --- */
+  #login-screen {
+    position: fixed; inset: 0; z-index: 10000;
+    background: url('ui/branding/login-bg-harbor.webp') right center / cover no-repeat;
+    pointer-events: none;
+    overflow: hidden;
+    isolation: isolate;
+    font-family: Tahoma, 'Segoe UI', Arial, sans-serif;
+    user-select: none;
+    /* 3 linhas: a do meio é a caixa (fica centrada porque as outras duas são
+       iguais); a logo fica centrada na de cima, entre o topo da tela e a caixa */
+    display: grid; grid-template-rows: minmax(max-content, 1fr) auto minmax(0, 1fr); justify-items: center;
+    --login-display: 'Cinzel', 'Trajan Pro', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  }
+
+  /* Slow layered fog: keep the source image's original color underneath. */
+  #login-screen::before {
+    content: '';
+    position: absolute; inset: -14%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: .42;
+    background:
+      radial-gradient(ellipse 40% 18% at 22% 78%, rgba(208, 220, 194, .19), transparent 72%),
+      radial-gradient(ellipse 34% 16% at 76% 70%, rgba(168, 197, 171, .15), transparent 75%),
+      radial-gradient(ellipse 30% 12% at 52% 88%, rgba(210, 207, 177, .12), transparent 76%);
+    filter: blur(16px);
+    animation: login-fog-drift 24s ease-in-out infinite alternate;
+  }
+
+  #login-atmosphere {
+    position: absolute; inset: 0; z-index: 2;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  #login-atmosphere canvas { display: block; width: 100%; height: 100%; }
+
+  /* Moldura fina da tela, com cantoneiras em cruz e losango. */
+  #login-screen > #login-frame {
+    position: absolute; inset: 12px; z-index: 2;
+    border: 1px solid rgba(196, 160, 92, .32);
+    pointer-events: none;
+  }
+  #login-frame i {
+    position: absolute; width: 0; height: 0;
+    transform: scale(var(--sx, 1), var(--sy, 1));
+  }
+  #login-frame i:nth-child(1) { left: -1px; top: -1px; }
+  #login-frame i:nth-child(2) { right: -1px; top: -1px; --sx: -1; }
+  #login-frame i:nth-child(3) { left: -1px; bottom: -1px; --sy: -1; }
+  #login-frame i:nth-child(4) { right: -1px; bottom: -1px; --sx: -1; --sy: -1; }
+  #login-frame i::before,
+  #login-frame i::after {
+    content: ''; position: absolute;
+    background: linear-gradient(90deg, rgba(226, 190, 118, .95), rgba(226, 190, 118, 0));
+  }
+  #login-frame i::before { left: -7px; top: 0; width: 34px; height: 1px; }
+  #login-frame i::after {
+    left: 0; top: -7px; width: 1px; height: 34px;
+    background: linear-gradient(180deg, rgba(226, 190, 118, .95), rgba(226, 190, 118, 0));
+  }
+  #login-frame b {
+    position: absolute; left: -3px; top: -3px; width: 6px; height: 6px;
+    background: #d9b56f; transform: rotate(45deg);
+    box-shadow: 0 0 6px rgba(226, 190, 118, .55);
+  }
+
+  /* Facho do farol. A lâmpada fica no ponto (1581, 299.5) da arte 1672x941,
+     que cobre a tela alinhada à direita: --art-s é o tamanho de 1 px da arte. */
+  #login-screen > #login-beam {
+    --art-s: max(100vw / 1672, 100vh / 941);
+    --beam-len: calc(1500 * var(--art-s));
+    --beam-rad: calc(184 * var(--art-s));   /* meia-altura do cone na ponta (7°) */
+    --beam-spin: 14s;                       /* uma volta completa */
+    --beam-tilt: 6deg;                      /* inclinação do plano do giro */
+    position: absolute; z-index: 1;
+    right: calc(91 * var(--art-s));
+    top: calc(50% - 171 * var(--art-s));
+    width: 0; height: 0;
+    pointer-events: none;
+    perspective: calc(2.4 * var(--beam-len));
+  }
+  @supports (width: 1cqw) {
+    #login-screen { container-type: size; }
+    #login-screen > #login-beam { --art-s: max(100cqw / 1672, 100cqh / 941); }
+  }
+  /* O giro é num plano horizontal, na altura da lâmpada, e quem olha está mais
+     baixo (a lâmpada fica acima do horizonte da pintura). Por isso o plano
+     aparece levemente inclinado: o facho sobe ao vir na direção da tela e
+     desce ao se afastar. */
+  .login-beam-spin {
+    position: absolute; left: 0; top: 0; width: 0; height: 0;
+    transform-style: preserve-3d;
+    animation: login-beam-spin var(--beam-spin) linear infinite;
+  }
+  @keyframes login-beam-spin {
+    from { transform: rotateX(var(--beam-tilt)) rotateY(0deg); }
+    to { transform: rotateX(var(--beam-tilt)) rotateY(360deg); }
+  }
+  /* Cada facho são dois planos cruzados sobre o mesmo eixo, um "de pé" e um
+     "deitado": de qualquer ângulo um deles mostra o cone, então o facho não
+     vira uma folha fina ao girar. */
+  .login-beam-ray {
+    position: absolute; left: 0;
+    top: calc(-1 * var(--beam-rad));
+    width: var(--beam-len); height: calc(2 * var(--beam-rad));
+    transform-origin: 0 50%;
+    opacity: .8;
+    /* perfil do cone a partir da lâmpada: miolo claro, halo largo e fraco */
+    background: conic-gradient(from 83deg at 0 50%,
+      rgba(255, 226, 164, 0) 0deg, rgba(255, 227, 166, .018) 1.2deg, rgba(255, 228, 168, .048) 2.3deg,
+      rgba(255, 230, 174, .108) 3.2deg, rgba(255, 233, 182, .204) 4deg, rgba(255, 237, 194, .336) 4.8deg,
+      rgba(255, 242, 207, .48) 5.6deg, rgba(255, 245, 215, .57) 6.3deg, rgba(255, 246, 218, .6) 7deg,
+      rgba(255, 245, 215, .57) 7.7deg, rgba(255, 242, 207, .48) 8.4deg, rgba(255, 237, 194, .336) 9.2deg,
+      rgba(255, 233, 182, .204) 10deg, rgba(255, 230, 174, .108) 10.8deg, rgba(255, 228, 168, .048) 11.7deg,
+      rgba(255, 227, 166, .018) 12.8deg, rgba(255, 226, 164, 0) 14deg, rgba(255, 226, 164, 0) 360deg);
+    /* a luz enfraquece com a distância: forte junto à lâmpada, cauda longa e fraca */
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, .86) 10%, rgba(0, 0, 0, .68) 25%,
+      rgba(0, 0, 0, .5) 42%, rgba(0, 0, 0, .33) 60%, rgba(0, 0, 0, .17) 78%, rgba(0, 0, 0, .06) 92%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, .86) 10%, rgba(0, 0, 0, .68) 25%,
+      rgba(0, 0, 0, .5) 42%, rgba(0, 0, 0, .33) 60%, rgba(0, 0, 0, .17) 78%, rgba(0, 0, 0, .06) 92%, transparent 100%);
+    animation: login-beam-upright var(--beam-spin) linear infinite;
+  }
+  .login-beam-ray:nth-child(2) { transform: rotateX(90deg); }
+  .login-beam-ray:nth-child(3) { transform: rotateY(180deg); }
+  .login-beam-ray:nth-child(4) { transform: rotateY(180deg) rotateX(90deg); }
+  .login-beam-ray:nth-child(even) { opacity: 0; animation-name: login-beam-flat; }
+  .login-beam-ray:nth-child(n+3) { animation-delay: calc(var(--beam-spin) / -2); }
+  /* Intensidade ao longo da volta (0% = facho para a direita, 25% = para trás,
+     50% = para a esquerda, 75% = na direção de quem olha). Na metade de trás o
+     facho enfraquece e some atrás da torre; vindo para a frente fica mais forte.
+     O plano "de pé" some quando fica de perfil; o "deitado" só aparece quando o
+     facho aponta para a tela, como um leque de luz subindo da lâmpada. */
+  @keyframes login-beam-upright {
+    0% { opacity: .8; }
+    6.25% { opacity: .599; }
+    12.5% { opacity: .383; }
+    18.75% { opacity: .171; }
+    22.22% { opacity: .065; }
+    25% { opacity: 0; }
+    27.78% { opacity: .065; }
+    31.25% { opacity: .171; }
+    37.5% { opacity: .383; }
+    43.75% { opacity: .599; }
+    50% { opacity: .8; }
+    56.25% { opacity: .877; }
+    62.5% { opacity: .941; }
+    68.75% { opacity: .985; }
+    72.22% { opacity: .997; }
+    75% { opacity: 0; }
+    77.78% { opacity: .997; }
+    81.25% { opacity: .985; }
+    87.5% { opacity: .941; }
+    93.75% { opacity: .877; }
+    100% { opacity: .8; }
+  }
+  @keyframes login-beam-flat {
+    0% { opacity: 0; }
+    6.25% { opacity: .003; }
+    12.5% { opacity: .041; }
+    18.75% { opacity: .069; }
+    22.22% { opacity: .036; }
+    25% { opacity: 0; }
+    27.78% { opacity: .036; }
+    31.25% { opacity: .069; }
+    37.5% { opacity: .041; }
+    43.75% { opacity: .003; }
+    50% { opacity: 0; }
+    56.25% { opacity: .004; }
+    62.5% { opacity: .1; }
+    68.75% { opacity: .398; }
+    72.22% { opacity: .554; }
+    75% { opacity: .6; }
+    77.78% { opacity: .554; }
+    81.25% { opacity: .398; }
+    87.5% { opacity: .1; }
+    93.75% { opacity: .004; }
+    100% { opacity: 0; }
+  }
+  .login-beam-flare {
+    position: absolute;
+    left: calc(-60 * var(--art-s)); top: calc(-60 * var(--art-s));
+    width: calc(120 * var(--art-s)); height: calc(120 * var(--art-s));
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 246, 214, .9) 0%, rgba(255, 224, 150, .4) 20%, rgba(255, 204, 116, .1) 46%, transparent 70%);
+    animation: login-beam-flash calc(var(--beam-spin) / 2) linear infinite;
+  }
+  /* Clarão curto na lâmpada: a cada meia volta um dos fachos aponta para quem olha. */
+  @keyframes login-beam-flash {
+    0%, 36%, 64%, 100% { transform: scale(.55); opacity: .35; }
+    50% { transform: scale(1.35); opacity: .9; }
+  }
+
+  @keyframes login-fog-drift {
+    from { transform: translate3d(-2%, 1%, 0) scale(1.02); }
+    to { transform: translate3d(3%, -2%, 0) scale(1.08); }
+  }
+  #login-screen > * { position: relative; z-index: 2; }
+  #login-resume { display: none; }
+  /* reconexão (F5): o mesmo visual da tela de carregamento (#loading, style.css),
+     para a passagem de uma para a outra parecer uma tela só */
+  html.brpc-resuming #login-screen { background: #0b0d12 url('ui/branding/loading-bg.webp') center 30% / cover no-repeat; }
+  html.brpc-resuming #login-screen::before,
+  html.brpc-resuming #login-screen > * { display: none; }
+  html.brpc-resuming #login-screen > #login-resume {
+    display: flex; position: absolute; inset: 0; z-index: 3;
+    flex-direction: column; gap: 12px;
+    align-items: center; justify-content: flex-end;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 9vh);
+    color: #e6d7ae; font-size: 13px; letter-spacing: .08em;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
+    /* arte escurecida por inteiro (o nome Valliance em destaque), mais embaixo */
+    background: linear-gradient(to top, rgba(5, 6, 9, .95) 0%, rgba(5, 6, 9, .72) 30%, rgba(5, 6, 9, .5) 60%, rgba(5, 6, 9, .42) 100%);
+  }
+  /* texto no mesmo compasso do V: surge junto e pisca no mesmo ciclo */
+  #login-resume > span {
+    opacity: 0;
+    animation: lr-text-in 1.1s cubic-bezier(.2, .7, .2, 1) .15s forwards,
+               lr-text-breathe 2.6s ease-in-out 1.3s infinite;
+  }
+  @keyframes lr-text-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes lr-text-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+  /* V da Valliance acima do texto: surge (escala + opacidade) e depois
+     "respira" com um brilho dourado, como as telas de carregamento atuais */
+  #login-resume > .ld-logo {
+    opacity: 0;
+    animation: lr-v-in 1.1s cubic-bezier(.2, .7, .2, 1) .15s forwards,
+               ld-logo-glow 3.2s ease-in-out 1.3s infinite;
+  }
+  @keyframes lr-v-in {
+    from { opacity: 0; transform: scale(.82); filter: drop-shadow(0 0 0 rgba(230, 190, 110, 0)) blur(3px); }
+    to { opacity: 1; transform: scale(1); filter: drop-shadow(0 0 10px rgba(230, 190, 110, .45)) blur(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #login-resume > .ld-logo, #login-resume > span { animation: none; opacity: 1; }
+  }
+  #login-screen > #login-atmosphere { position: absolute; z-index: 2; }
+
+  #login-screen button, #login-screen input, #login-window {
+    pointer-events: auto;
+  }
+
+  /* Janela de login: painel escuro texturizado, de borda rasgada. */
+  #login-window {
+    position: relative; z-index: 3; grid-row: 2;
+    box-sizing: border-box;
+    width: min(372px, calc(100vw - 48px));
+    padding: 26px 30px 22px;
+    color: #d8d2c4;
+    font-family: Tahoma, 'Segoe UI', Arial, sans-serif;
+    animation: login-window-rise 720ms cubic-bezier(.18, .78, .22, 1) both;
+  }
+  /* Fundo pincelado (ui/branding/login-panel.webp), ampliado para a borda de
+     fora da pintura ficar cortada pela caixa. */
+  #login-window::before {
+    content: ''; position: absolute; inset: -6px; z-index: -1;
+    background: url('ui/branding/login-panel.webp') center / 107% 107% no-repeat;
+    opacity: .93;
+  }
+
+  /* Login <-> criar conta: a mesma janela troca o conteúdo */
+  #register-form { margin: 0; }
+  #login-window:not([data-mode="register"]):not([data-mode="server"]) [data-when]:not([data-when~="login"]),
+  #login-window[data-mode="register"] [data-when]:not([data-when~="register"]),
+  #login-window[data-mode="server"] [data-when]:not([data-when~="server"]) { display: none; }
+
+  @keyframes login-window-rise {
+    from { opacity: 0; transform: translateY(36px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .login-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    padding-bottom: 12px; margin-bottom: 18px;
+    border-bottom: 1px solid rgba(214, 196, 160, .16);
+  }
+  .login-head-title {
+    font-family: var(--login-display); font-size: 14px; letter-spacing: .28em;
+    text-transform: uppercase; color: #efe8d8;
+  }
+  .login-head-sub {
+    font-family: Georgia, 'Times New Roman', serif; font-style: italic;
+    font-size: 13px; color: #8f8776; white-space: nowrap;
+  }
+
+  #login-screen > .login-logo {
+    grid-row: 1; align-self: center; display: block; margin: 10px 0;
+    width: min(240px, 34vw); height: auto;
+    filter: brightness(1) drop-shadow(0 8px 18px rgba(0,0,0,.72)) drop-shadow(0 0 12px rgba(234,179,8,.18));
+    opacity: .94;
+    /* Clareia quando o facho do farol passa por cima (o facho em si não muda):
+       mesmo período e mesmo início da volta do facho (#login-beam --beam-spin
+       14s, mesmo início), sem tocar no facho. */
+    animation: login-logo-beam 14s linear infinite;
+  }
+  /* Os dois fachos opostos cruzam a logo duas vezes por volta (medido em tela
+     larga, 1440x754): ~14-20% e ~64-70% da volta; pico em 17% e 67%. */
+  @keyframes login-logo-beam {
+    0%, 11% { filter: brightness(1) drop-shadow(0 8px 18px rgba(0,0,0,.72)) drop-shadow(0 0 12px rgba(234,179,8,.18)); }
+    14.5% { filter: brightness(1.3) drop-shadow(0 8px 18px rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(255,226,164,.45)); }
+    17% { filter: brightness(1.55) drop-shadow(0 8px 18px rgba(0,0,0,.5)) drop-shadow(0 0 26px rgba(255,236,190,.7)); }
+    19.5% { filter: brightness(1.3) drop-shadow(0 8px 18px rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(255,226,164,.45)); }
+    23%, 61% { filter: brightness(1) drop-shadow(0 8px 18px rgba(0,0,0,.72)) drop-shadow(0 0 12px rgba(234,179,8,.18)); }
+    64.5% { filter: brightness(1.3) drop-shadow(0 8px 18px rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(255,226,164,.45)); }
+    67% { filter: brightness(1.55) drop-shadow(0 8px 18px rgba(0,0,0,.5)) drop-shadow(0 0 26px rgba(255,236,190,.7)); }
+    69.5% { filter: brightness(1.3) drop-shadow(0 8px 18px rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(255,226,164,.45)); }
+    73%, 100% { filter: brightness(1) drop-shadow(0 8px 18px rgba(0,0,0,.72)) drop-shadow(0 0 12px rgba(234,179,8,.18)); }
+  }
+  @media (prefers-reduced-motion: reduce) { #login-screen > .login-logo { animation: none; } }
+
+  .login-field { display: block; margin-bottom: 14px; }
+  .login-field-label {
+    display: block; margin-bottom: 8px;
+    font-family: var(--login-display); font-size: 11px; letter-spacing: .24em;
+    text-transform: uppercase; color: #8f8672;
+  }
+  .login-field-box {
+    display: flex; align-items: center; height: 38px;
+    background: rgba(8, 8, 8, .72);
+    border: 1px solid rgba(214, 196, 160, .16);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .login-field-box:focus-within {
+    border-color: #b8964f;
+    box-shadow: 0 0 0 1px rgba(184, 150, 79, .22), 0 0 14px rgba(184, 150, 79, .12);
+  }
+  .login-field-icon {
+    flex: none; width: 16px; height: 16px; margin: 0 12px 0 14px;
+    color: #6f6858; transition: color .15s;
+  }
+  .login-field-box:focus-within .login-field-icon { color: #c9a55c; }
+  .login-input {
+    flex: 1; min-width: 0; height: 100%; padding: 0;
+    background: transparent; border: 0; outline: none;
+    color: #ede7d8; font-size: 14px; font-family: Tahoma, 'Segoe UI', Arial, sans-serif;
+    user-select: text; -webkit-user-select: text;
+    touch-action: manipulation; cursor: text;
+  }
+  .login-input::placeholder { color: #5f5a50; }
+  .login-eye {
+    flex: none; display: grid; place-items: center;
+    width: 44px; height: 100%; padding: 0;
+    background: none; border: 0; color: #8f8672; cursor: pointer;
+    transition: color .15s;
+  }
+  .login-eye svg { width: 18px; height: 18px; }
+  .login-eye:hover { color: #d8c594; }
+  .login-eye[aria-pressed="true"] { color: #c9a55c; }
+
+  /* Botão principal dourado, com moldura dupla */
+  .login-cta-row { display: flex; gap: 14px; }
+  .login-cta {
+    position: relative; overflow: hidden; isolation: isolate; flex: 1.6;
+    --cta-h: 42px;
+    display: block; box-sizing: border-box; width: calc(100% - 8px); height: var(--cta-h); margin: 4px;
+    font-family: var(--login-display); font-size: 13px; letter-spacing: .3em;
+    text-transform: uppercase; color: #fff7e2; text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 8px rgba(40, 24, 0, .85);
+    border: 1px solid #d9b96f;
+    background: linear-gradient(180deg, #5d4519 0%, #3d2c0e 55%, #2a1e09 100%);
+    box-shadow: 0 0 0 3px #0b0a08, 0 0 0 4px rgba(126, 101, 56, .55), 0 6px 16px rgba(0, 0, 0, .5);
+    cursor: pointer;
+    transition: filter .16s ease, transform .16s ease;
+  }
+  /* Textura dourada (ui/branding/login-btn-flow-seamless.png, 640x104: a original
+     login-btn-flow.png misturada com ela mesma deslocada, sem as pontas pretas que
+     viravam faixas escuras passando pelo botão, e sem a tira escura de baixo: o
+     brilho mais forte fica na borda inferior) correndo sem parar.
+     Ela emenda nas laterais, então repete lado a lado sem costura: cada camada anda
+     exatamente a largura de um ladrilho. Duas camadas, tamanhos e ritmos diferentes. */
+  .login-cta::before,
+  .login-cta::after {
+    content: ''; position: absolute; top: 0; bottom: 0; left: 0; z-index: -1;
+    width: calc(100% + var(--flow-tile));
+    background: url('ui/branding/login-btn-flow-seamless.png?v=2') 0 100% / var(--flow-tile) var(--flow-h) repeat-x;
+    pointer-events: none;
+    animation: login-cta-flow var(--flow-time) linear infinite;
+  }
+  .login-cta::before { --flow-h: 100%; --flow-tile: calc(5 * var(--cta-h)); --flow-time: 18s; }
+  .login-cta::after {
+    --flow-h: 170%; --flow-tile: calc(8.5 * var(--cta-h)); --flow-time: 30s;
+    opacity: .7; animation-delay: -12s;
+  }
+  @keyframes login-cta-flow { to { transform: translateX(calc(-1 * var(--flow-tile))); } }
+  .login-cta:hover, .login-cta:focus-visible { filter: brightness(1.15); outline: none; }
+  .login-cta:active { transform: translateY(1px); }
+  .login-cta:disabled { filter: saturate(.45) brightness(.72); cursor: default; }
+  .login-cta--ghost {
+    flex: 1;
+    color: #bdb5a2; border-color: #5a5446;
+    background: linear-gradient(180deg, #2b2a27 0%, #171614 100%);
+  }
+  .login-cta--ghost::before,
+  .login-cta--ghost::after { display: none; }
+
+
+  /* "Lembrar conta e senha neste dispositivo" (js/ui/saved-accounts.js) */
+  .login-remember {
+    display: flex; align-items: center; gap: 10px; margin: -2px 0 14px;
+    font-size: 12.5px; color: #bdb5a2; cursor: pointer; pointer-events: auto;
+  }
+  .login-remember input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  .login-remember-box {
+    flex: none; position: relative; width: 16px; height: 16px; box-sizing: border-box;
+    background: rgba(8, 8, 8, .72); border: 1px solid rgba(214, 196, 160, .35);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .login-remember:hover .login-remember-box,
+  .login-remember input:focus-visible + .login-remember-box { border-color: #b8964f; }
+  .login-remember input:checked + .login-remember-box {
+    border-color: #b8964f; box-shadow: 0 0 8px rgba(184, 150, 79, .25);
+  }
+  .login-remember input:checked + .login-remember-box::after {
+    content: ''; position: absolute; left: 4.5px; top: 1px; width: 4px; height: 8px;
+    border: solid #e3c27a; border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
+
+  /* Painel "Contas salvas": mesma pintura, bordas e letras da caixa de login,
+     à direita dela; em telas estreitas abre por cima da caixa (ícone no campo Conta). */
+  .saved-acc {
+    display: none; position: absolute; z-index: 4;
+    left: calc(100% + 34px); top: 50%; transform: translateY(-50%);
+    box-sizing: border-box; width: 272px; padding: 20px 22px 16px;
+    color: #d8d2c4; pointer-events: auto;
+  }
+  .saved-acc.is-open { display: block; }
+  .saved-acc::before {
+    content: ''; position: absolute; inset: -6px; z-index: -1;
+    background: url('ui/branding/login-panel.webp') center / 112% 112% no-repeat;
+    opacity: .93;
+  }
+  .saved-acc-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding-bottom: 10px; margin-bottom: 8px;
+    border-bottom: 1px solid rgba(214, 196, 160, .16);
+  }
+  .saved-acc-title {
+    font-family: var(--login-display); font-size: 13px; letter-spacing: .24em;
+    text-transform: uppercase; color: #efe8d8;
+  }
+  .saved-acc-close {
+    width: 26px; height: 26px; padding: 0; background: none; border: 0;
+    color: #8f8672; font-size: 22px; line-height: 1; cursor: pointer; transition: color .15s;
+  }
+  .saved-acc-close:hover { color: #d8c594; }
+  .saved-acc-list { display: flex; flex-direction: column; }
+  .saved-acc-row {
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid rgba(214, 196, 160, .08);
+  }
+  .saved-acc-row:last-child { border-bottom: 0; }
+  .saved-acc-name {
+    flex: 1; min-width: 0; padding: 11px 6px; text-align: left;
+    background: none; border: 0; cursor: pointer;
+    color: #ede7d8; font-size: 14px; font-family: Tahoma, 'Segoe UI', Arial, sans-serif;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  .saved-acc-name:hover { color: #f4dc9a; background: rgba(214, 178, 104, .07); }
+  .saved-acc-remove {
+    flex: none; padding: 6px 4px; background: none; border: 0; cursor: pointer;
+    color: #8f8672; font-size: 12.5px; font-family: Tahoma, 'Segoe UI', Arial, sans-serif; transition: color .15s;
+  }
+  .saved-acc-remove:hover { color: #e0a08a; }
+  .saved-acc-note { margin: 10px 0 0; font-size: 11px; line-height: 1.35; color: #6f6858; }
+  @media (max-width: 1000px) {
+    .saved-acc { left: 0; right: 0; top: 0; transform: none; width: auto; }
+  }
+
+
+  /* Etapa de servidores */
+  .server-row {
+    position: relative; display: flex; align-items: center; gap: 14px;
+    padding: 12px 14px 12px 16px;
+    background: linear-gradient(90deg, rgba(214, 178, 104, .16), rgba(214, 178, 104, .05) 60%, rgba(214, 178, 104, .03));
+    border: 1px solid rgba(214, 178, 104, .55);
+    box-shadow: inset 0 0 18px rgba(214, 178, 104, .06);
+  }
+  .server-row::before {
+    content: ''; position: absolute; left: -1px; top: -1px; bottom: -1px; width: 3px;
+    background: linear-gradient(180deg, #f0d189, #b8903f);
+  }
+  .server-emblem { flex: none; width: 34px; height: auto; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .7)); }
+  .server-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .server-name { font-size: 16px; font-weight: 700; color: #f4ecd8; letter-spacing: .02em; }
+  .server-meta { font-size: 12.5px; color: #8f8776; }
+  .server-state { margin-left: 8px; color: #7fcf86; }
+  .server-state::before {
+    content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%;
+    background: currentColor; box-shadow: 0 0 6px currentColor; vertical-align: 1px;
+  }
+  .server-ping { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .server-ping-bars { display: flex; align-items: flex-end; gap: 2px; height: 14px; }
+  .server-ping-bars i { display: block; width: 4px; background: rgba(214, 196, 160, .18); }
+  .server-ping-bars i:nth-child(1) { height: 35%; }
+  .server-ping-bars i:nth-child(2) { height: 55%; }
+  .server-ping-bars i:nth-child(3) { height: 78%; }
+  .server-ping-bars i:nth-child(4) { height: 100%; }
+  .server-ping[data-quality="good"] { --ping: #7fcf86; }
+  .server-ping[data-quality="fair"] { --ping: #e1c069; }
+  .server-ping[data-quality="poor"] { --ping: #e0735c; }
+  .server-ping[data-quality="good"] .server-ping-bars i,
+  .server-ping[data-quality="fair"] .server-ping-bars i:nth-child(-n+3),
+  .server-ping[data-quality="poor"] .server-ping-bars i:nth-child(-n+1) { background: var(--ping); }
+  .server-ping-ms { font-size: 12px; color: var(--ping, #8f8776); font-variant-numeric: tabular-nums; }
+  .server-hint {
+    margin: 14px 0 16px; text-align: center; font-size: 12.5px; color: #8f8776;
+  }
+  .server-hint::before { content: '◇'; margin-right: 8px; font-size: 10px; color: #6f6858; }
+  #login-server .login-cta-row .login-cta { width: auto; white-space: nowrap; letter-spacing: .2em; }
+  #login-server .login-cta--ghost { flex: .75; }
+
+  .login-alt { margin: 18px 0 0; text-align: center; font-size: 13px; color: #8f8776; }
+  .login-link {
+    margin-left: 6px; padding: 0 0 2px;
+    background: none; border: 0; border-bottom: 1px solid rgba(214, 196, 160, .45);
+    color: #efe8d8; font: inherit; font-weight: 700; cursor: pointer;
+    transition: color .15s, border-color .15s;
+  }
+  .login-link:hover, .login-link:focus-visible { color: #e6c781; border-color: #e6c781; outline: none; }
+
+  .l2-classic-btn {
+    flex: 1; height: 28px;
+    background: linear-gradient(180deg, #242220 0%, #161514 100%);
+    border: 1px solid #3b3833; border-radius: 2px;
+    color: #d0c8b8; font-family: Tahoma, sans-serif;
+    font-size: 11.5px; font-weight: 700; letter-spacing: 0.5px;
+    cursor: pointer; text-shadow: 0 1px 2px #000;
+    transition: all 0.1s ease;
+  }
+  .l2-classic-btn:hover {
+    filter: brightness(1.2);
+    color: #fff;
+  }
+  .login-status {
+    min-height: 18px; margin: 2px 0 12px; text-align: center;
+    font-size: 12.5px; line-height: 18px; color: #b9b2a2;
+  }
+  .login-error { color: #e0735c !important; }
+  .login-error::before { content: '◆'; margin-right: 8px; font-size: 9px; vertical-align: 1px; }
+  .login-success { color: #8fcf8a !important; }
+
+  /* 4. Menu do Canto Inferior Direito: Options e Production Team */
+  .login-bottom-right-menu {
+    position: absolute; right: 28px; bottom: 36px; z-index: 2;
+    display: flex; flex-direction: column; gap: 6px; width: 140px;
+  }
+  .login-bottom-right-menu .l2-classic-btn {
+    height: 28px; font-size: 11px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #login-screen::before,
+    #login-window,
+    .login-cta::before,
+    .login-cta::after,
+    .login-beam-spin,
+    .login-beam-ray,
+    .login-beam-flare {
+      animation: none;
+    }
+  }
+
+  /* Botão de mudo da música de login: canto inferior esquerdo, longe da caixa e do farol. */
+  #login-screen > .login-mute {
+    position: absolute; left: 26px; bottom: 26px; z-index: 3;
+    width: 40px; height: 40px; padding: 0; display: grid; place-items: center;
+    pointer-events: auto; cursor: pointer; color: #d9b56f;
+    background: rgba(12, 10, 7, .62); border: 1px solid rgba(196, 160, 92, .55);
+    box-shadow: 0 0 0 2px rgba(11, 10, 8, .8), 0 4px 12px rgba(0, 0, 0, .5);
+    -webkit-tap-highlight-color: transparent;
+    transition: color .15s, border-color .15s, background .15s;
+  }
+  .login-mute svg { width: 22px; height: 22px; }
+  .login-mute .lm-off { display: none; }
+  .login-mute.is-muted .lm-on { display: none; }
+  .login-mute.is-muted .lm-off { display: block; }
+  .login-mute.is-muted { color: #8f8776; border-color: rgba(143, 135, 118, .5); }
+  .login-mute:hover, .login-mute:focus-visible { color: #f0d79a; border-color: #e6c781; background: rgba(40, 30, 12, .75); outline: none; }
+  html.brpc-resuming #login-screen > .login-mute { display: none; }
+  @media (pointer: coarse) {
+    #login-screen > .login-mute { width: 44px; height: 44px; left: 22px; bottom: 22px; }
+  }
+
+  /* 5. Copyright Inferior */
+  /* Centrado no espaço entre a caixa de login e o fim da página (3ª linha da grade). */
+  #login-screen > .login-copyright {
+    grid-row: 3; align-self: center; position: relative; z-index: 2;
+    text-align: center; color: #e8dcc4; font-size: 11px; letter-spacing: 1px;
+    font-family: Tahoma, 'Segoe UI', Arial, sans-serif;
+    text-shadow: 0 1px 2px #000;
+  }
+
+  /* Telas baixas (celular deitado): tudo mais compacto, sem logo. */
+  @media (max-height: 700px) {
+    #login-screen > .login-logo { width: min(170px, 28vw); }
+  }
+  @media (max-height: 600px) {
+    #login-screen > .login-logo { display: none; }
+    #login-screen > #login-frame { inset: 8px; }
+    #login-window { padding: 16px 26px 14px; }
+    .login-head { padding-bottom: 10px; margin-bottom: 12px; }
+    .login-field { margin-bottom: 10px; }
+    .login-field-label { margin-bottom: 5px; font-size: 10px; }
+    .login-field-box { height: 34px; }
+    .login-status { margin: 0 0 6px; min-height: 16px; line-height: 16px; }
+    .login-cta { --cta-h: 38px; }
+    .login-alt { margin-top: 10px; }
+    #login-screen > .login-copyright { display: none; }
+  }
+
+  /* Teclado virtual aberto (js/ui/login-keyboard.js): a janela sobe para a área
+     visível, sem logo/decoração, e rola por dentro se não couber. */
+  #login-screen.login-kb-open > .login-logo,
+  #login-screen.login-kb-open > .login-copyright,
+  #login-screen.login-kb-open > .login-mute,
+  #login-screen.login-kb-open > .login-bottom-right-menu { display: none; }
+  #login-screen.login-kb-open #login-window {
+    position: absolute; grid-row: auto; left: 0; right: 0; margin: 0 auto;
+    top: calc(var(--kb-top, 0px) + 6px);
+    max-height: calc(var(--kb-h, 100%) - 12px);
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+    padding: 12px 26px 10px;
+  }
+  #login-screen.login-kb-open #login-window::-webkit-scrollbar { display: none; }
+  #login-screen.login-kb-open #login-window::before { inset: 0; }
+  #login-screen.login-kb-open .login-head { padding-bottom: 6px; margin-bottom: 8px; }
+  #login-screen.login-kb-open .login-field { margin-bottom: 8px; }
+  #login-screen.login-kb-open .login-field-label { margin-bottom: 4px; }
+  #login-screen.login-kb-open .login-field-box { height: 34px; }
+  #login-screen.login-kb-open .login-status { margin: 0 0 4px; min-height: 14px; line-height: 14px; }
+  #login-screen.login-kb-open .login-alt { margin-top: 8px; }
+</style>
+<meta name="brpc-entrada" content="/rs/dados/entrada/">
+<link rel="stylesheet" href="css/entrada.css">
+</head>
+<body class="in-login-mode">
+<!-- Valliance Web Client Login Overlay -->
+<div id="login-screen">
+  <audio id="login-audio" src="audio/music/ls01_f.ogg" loop preload="auto" autoplay playsinline></audio>
+  <script>
+    (function () {
+      var a = document.getElementById('login-audio');
+      if (document.documentElement.classList.contains('brpc-resuming')) a.removeAttribute('autoplay');
+      // Mudo salvo (brpc.loginMuted): aplicado já aqui para o autoplay nunca soar.
+      try { if (localStorage.getItem('brpc.loginMuted') === '1') a.muted = true; } catch (e) { /* storage bloqueado */ }
+    })();
+  </script>
+  <div id="login-resume"><img class="ld-logo" src="ui/branding/valliance.png?v=2l" alt="Valliance"><span>Reconectando ao seu personagem…</span><div class="ld-bar ld-bar--busy" aria-hidden="true"><i></i></div></div>
+  <img src="ui/branding/valliance.png?v=2l" alt="Valliance" class="login-logo">
+  <div id="login-beam" aria-hidden="true">
+    <div class="login-beam-spin"><i class="login-beam-ray"></i><i class="login-beam-ray"></i><i class="login-beam-ray"></i><i class="login-beam-ray"></i></div>
+    <div class="login-beam-flare"></div>
+  </div>
+  <div id="login-atmosphere" aria-hidden="true"></div>
+  <script type="module" src="js/entrada/arvore.js"></script>
+  <div id="login-frame" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+  <!-- Auth Window -->
+  <div id="login-window" data-credentials-empty="true">
+    <div class="login-head">
+      <span class="login-head-title" data-when="login">Login</span>
+      <span class="login-head-title" data-when="register">Criar conta</span>
+      <span class="login-head-title" data-when="server">Servidores</span>
+      <span class="login-head-sub" data-when="login register">Valliance</span>
+      <span class="login-head-sub" data-when="server">Escolha seu mundo</span>
+    </div>
+
+    <div id="login-main" data-when="login">
+    <label class="login-field">
+      <span class="login-field-label">Conta</span>
+      <span class="login-field-box">
+        <svg class="login-field-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="8" cy="5.2" r="2.7"/><path d="M2.6 14c.5-3 2.6-4.5 5.4-4.5s4.9 1.5 5.4 4.5"/></svg>
+        <input type="text" id="login-account" class="login-input" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <button type="button" id="saved-acc-toggle" class="login-eye" aria-label="Contas salvas" tabindex="-1" hidden><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="6.2" cy="5.6" r="2.4"/><path d="M1.8 14.2c.4-2.6 2.1-3.9 4.4-3.9s4 1.3 4.4 3.9"/><path d="M11.6 5.2h5M11.6 8.4h5M12.8 11.6h3.8"/></svg></button>
+      </span>
+    </label>
+    <label class="login-field">
+      <span class="login-field-label">Senha</span>
+      <span class="login-field-box">
+        <svg class="login-field-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.600 0v2"/><circle cx="8" cy="10.5" r=".9" fill="currentColor" stroke="none"/></svg>
+        <input type="password" id="login-password" class="login-input" autocomplete="new-password" spellcheck="false">
+        <button type="button" class="login-eye" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1.5 9S4.2 4.2 9 4.2 16.5 9 16.5 9 13.8 13.8 9 13.8 1.5 9 1.5 9Z"/><circle cx="9" cy="9" r="2.3"/></svg></button>
+      </span>
+    </label>
+    <label class="login-remember">
+      <input type="checkbox" id="login-remember">
+      <span class="login-remember-box" aria-hidden="true"></span>
+      <span class="login-remember-text">Lembrar conta e senha neste dispositivo</span>
+    </label>
+    <div id="login-status" class="login-status"></div>
+    <button id="login-btn" class="login-cta">Entrar</button>
+    <p class="login-alt">Ainda não tem conta?<button id="login-create-btn" type="button" class="login-link">Criar conta</button></p>
+    <div id="saved-accounts" class="saved-acc" data-empty="true">
+      <div class="saved-acc-head">
+        <span class="saved-acc-title">Contas salvas</span>
+        <button type="button" class="saved-acc-close" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="saved-acc-list"></div>
+      <p class="saved-acc-note">Não marque "Lembrar" em aparelho compartilhado.</p>
+    </div>
+    </div>
+
+    <form id="register-form" data-when="register" autocomplete="off" novalidate>
+    <label class="login-field">
+      <span class="login-field-label">Conta</span>
+      <span class="login-field-box">
+        <svg class="login-field-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="8" cy="5.2" r="2.7"/><path d="M2.6 14c.5-3 2.6-4.5 5.4-4.5s4.9 1.5 5.4 4.5"/></svg>
+        <input type="text" id="register-account" class="login-input" maxlength="14" placeholder="4 a 14 letras ou números" autocomplete="off" autocapitalize="none" spellcheck="false">
+      </span>
+    </label>
+    <label class="login-field">
+      <span class="login-field-label">Senha</span>
+      <span class="login-field-box">
+        <svg class="login-field-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.600 0v2"/><circle cx="8" cy="10.5" r=".9" fill="currentColor" stroke="none"/></svg>
+        <input type="password" id="register-password" class="login-input" maxlength="16" placeholder="8 a 16 letras ou números" autocomplete="new-password" spellcheck="false">
+        <button type="button" class="login-eye" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1.5 9S4.2 4.2 9 4.2 16.5 9 16.5 9 13.8 13.8 9 13.8 1.5 9 1.5 9Z"/><circle cx="9" cy="9" r="2.3"/></svg></button>
+      </span>
+    </label>
+    <label class="login-field">
+      <span class="login-field-label">Confirmar senha</span>
+      <span class="login-field-box">
+        <svg class="login-field-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.600 0v2"/><circle cx="8" cy="10.5" r=".9" fill="currentColor" stroke="none"/></svg>
+        <input type="password" id="register-confirm" class="login-input" maxlength="16" placeholder="repita a senha" autocomplete="new-password" spellcheck="false">
+        <button type="button" class="login-eye" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1.5 9S4.2 4.2 9 4.2 16.5 9 16.5 9 13.8 13.8 9 13.8 1.5 9 1.5 9Z"/><circle cx="9" cy="9" r="2.3"/></svg></button>
+      </span>
+    </label>
+    <label class="login-field">
+      <span class="login-field-label">E-mail</span>
+      <span class="login-field-box">
+        <svg class="login-field-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1"/><path d="m2.5 4.5 5.5 4.3 5.5-4.3"/></svg>
+        <input type="email" id="register-email" class="login-input" maxlength="45" placeholder="seu@email.com" autocomplete="email" autocapitalize="none" spellcheck="false">
+      </span>
+    </label>
+    <label class="login-field">
+      <span class="login-field-label">Confirmar e-mail</span>
+      <span class="login-field-box">
+        <svg class="login-field-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1"/><path d="m2.5 4.5 5.5 4.3 5.5-4.3"/></svg>
+        <input type="email" id="register-email-confirm" class="login-input" maxlength="45" placeholder="repita o e-mail" autocomplete="off" autocapitalize="none" spellcheck="false">
+      </span>
+    </label>
+    <div id="register-status" class="login-status"></div>
+    <div class="login-cta-row">
+      <button id="register-submit-btn" type="submit" class="login-cta">Criar</button>
+      <button id="register-back-btn" type="button" class="login-cta login-cta--ghost">Voltar</button>
+    </div>
+    </form>
+
+    <div id="login-server" data-when="server">
+      <div class="server-row" role="option" aria-selected="true">
+        <img class="server-emblem" src="ui/branding/v-emblem.png" alt="" width="94" height="96">
+        <div class="server-info">
+          <span class="server-name">Valliance</span>
+          <span class="server-meta">30x <span class="server-state">Online</span></span>
+        </div>
+        <div class="server-ping" data-quality="none" title="Ping até o servidor">
+          <span class="server-ping-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="server-ping-ms">— ms</span>
+        </div>
+      </div>
+      <p class="server-hint">Selecione o servidor e confirme.</p>
+      <div class="login-cta-row">
+        <button id="server-back-btn" type="button" class="login-cta login-cta--ghost">Voltar</button>
+        <button id="server-enter-btn" type="button" class="login-cta">Entrar</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Olho da senha: mostra/esconde o campo ao lado.
+    document.getElementById('login-window').addEventListener('click', (event) => {
+      const eye = event.target.closest('.login-eye');
+      if (!eye) return;
+      const input = eye.parentElement.querySelector('input');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      eye.setAttribute('aria-pressed', String(show));
+      eye.setAttribute('aria-label', show ? 'Esconder senha' : 'Mostrar senha');
+    });
+  </script>
+
+  <button type="button" id="login-mute" class="login-mute" aria-pressed="false" aria-label="Silenciar música" title="Silenciar música">
+    <svg class="lm-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" fill-opacity=".25"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+    <svg class="lm-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" fill-opacity=".25"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+  </button>
+  <!-- 4. Copyright Bar -->
+  <div class="login-copyright">
+    © 2027 Valliance | Interlude
+  </div>
+</div>
+
+<!-- Dev-only controls. Retail has nothing here, so the bar is toggled with
+     ` (Backquote — no retail binding) or ?dev=1; shown until dismissed. -->
+<div id="hud" class="dev-bar">
+  <span class="brand">BR Project Client</span>
+  <label>Scene <select id="scene-picker"></select></label>
+  <label>Character <select id="char-picker"></select></label>
+  <label id="account-label" style="margin-left:8px;">Account <input id="account-input" type="text" style="width:70px;background:#1a1e28;color:#ddd;border:1px solid #445;padding:2px 4px;font-size:11px;"></label>
+  <label id="password-label">Pass <input id="password-input" type="password" style="width:60px;background:#1a1e28;color:#ddd;border:1px solid #445;padding:2px 4px;font-size:11px;"></label>
+  <label id="online-label"><input type="checkbox" id="online-toggle" disabled> Online</label>
+  <button id="settings-btn" title="Settings">⚙</button>
+  <span id="status">loading…</span>
+</div>
+<div id="fps-meter" style="position:fixed;top:10px;right:14px;z-index:99999;background:rgba(10,14,20,0.85);border:1px solid rgba(255,255,255,0.15);border-radius:6px;padding:4px 10px;font:11px/1.4 monospace;color:#4ade80;pointer-events:none;display:flex;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,0.5);">
+  <span><b id="fps-val">--</b> FPS</span>
+  <span style="color:#94a3b8;"><span id="ms-val">--</span> ms</span>
+  <span style="color:#f59e0b;"><span id="dc-val">--</span> DC</span>
+</div>
+<div id="asset-metrics" aria-live="polite"></div>
+<div id="chat">
+  <div id="chat-log"></div>
+  <input id="chat-input" type="text" maxlength="200" placeholder="say… (Enter to send, Esc to close)">
+</div>
+<div id="help">left-click: walk &nbsp;·&nbsp; WASD: run &nbsp;·&nbsp; Q/E: turn camera &nbsp;·&nbsp; right-drag: orbit &nbsp;·&nbsp; wheel: zoom &nbsp;·&nbsp; Enter: chat &nbsp;·&nbsp; click mob: target &nbsp;·&nbsp; F1–F12: shortcuts<button id="help-close" title="hide (don't show again in this browser)">×</button></div>
+<div id="overlays"></div>
+<div id="damage-floats"></div>
+<!-- The player status window is built by js/ui/statuswnd.js from the retail
+     art and Interface.xdat geometry; there is no hand-authored markup for it. -->
+<div id="cast-bar"><div id="cast-icon" class="fallback"></div><div class="bar cast"><div id="cast-fill"></div></div><div><span id="cast-name"></span><span id="cast-level"></span></div></div>
+<div id="charsheet-panel">
+  <div class="inv-header">Character <button class="inv-close">×</button></div>
+  <div class="sheet-body"></div>
+</div>
+<div id="settings-panel">
+  <div class="inv-header">Settings <button class="inv-close">×</button></div>
+  <div class="settings-body">
+    <p class="settings-note">No login needed — this code <b>is</b> your
+    account. Save it somewhere safe; it restores your characters on any
+    device.</p>
+    <div class="deviceid-row">
+      <code id="deviceid-text"></code>
+      <button id="deviceid-copy">Copy</button>
+    </div>
+  </div>
+</div>
+<div id="loot-toasts"></div>
+<div id="death-overlay">
+  <div class="death-box">
+    <div class="death-title">You have died</div>
+    <button id="respawn-btn">Respawn</button>
+  </div>
+</div>
+<div id="loading"><img class="ld-logo" src="ui/branding/valliance.png?v=2l" alt="Valliance"><div id="loading-text">Carregando o mundo…</div><div class="ld-bar" aria-hidden="true"><i id="loading-bar"></i></div></div>
+<canvas id="view"></canvas>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

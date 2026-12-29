@@ -1,0 +1,132 @@
+/* cliente dev shell + the few CSS affordances the retail UI has no art for.
+ *
+ * WHAT IS IN HERE, and how it is classified (tools/audit/unsourced.py does
+ * NOT scan CSS, so this header is the classification):
+ *
+ *  - The DEV SHELL: #hud, #help, #online-label, #settings-btn, the loading
+ *    spinner, the character-select and creation screens' chrome. Retail has
+ *    no counterpart for any of it -- there is no in-game HUD strip, no
+ *    "online" toggle, no browser settings button. Every colour, radius and
+ *    padding in those rules is AUTHORED and cannot be otherwise.
+ *
+ *  - HOVER affordances (.shortcut-slot:hover, .inv-cell:hover,
+ *    .doll-slot:hover). Retail marks a hovered slot by swapping the control's
+ *    TEXTURE, which NWindow does natively; no colour exists to port. The
+ *    1px inset ring is AUTHORED.
+ *
+ *  - #c9a959 (15 uses) is the dev shell's brand gold and is AUTHORED. It is
+ *    NOT retail's tan: the decoded palette's equivalent is #B09B79
+ *    (Interface.xdat, 121 controls; ClanWnd.uc 'Gold'), and every place the
+ *    PORTED UI paints text now reads its colour through Layout.textColor /
+ *    Layout.native instead of a literal (editor/world/js/ui is at zero
+ *    unsourced literals). This file is deliberately the exception: it is the
+ *    scaffolding around the port, not the port.
+ *
+ *  - Layout that mirrors a decoded value belongs in js/ui, not here. If a
+ *    rule in this file starts positioning a RETAIL window, move it.
+ */
+
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0d12; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+/* Sem o azul do navegador ao tocar no mundo (dono, 2026-12-21). O realce de
+   toque é herdado: no html vale para a página toda. Campos de texto seguem
+   selecionáveis. */
+html { -webkit-tap-highlight-color: transparent; }
+#view { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; outline: none; }
+body.mobile-mode { -webkit-user-select: none; user-select: none; }
+body.mobile-mode :is(input, textarea, [contenteditable="true"]) { -webkit-user-select: text; user-select: text; }
+
+/* Silent Dark Cursor System — 5 cursores canônicos extraídos de cliente original
+   (assets/ui/assets/cursors/). Hotspots calibrados em cursor.rs (cliente original):
+   default (2,2) | attack (2,2) | interact (12,4) | pickup (16,16) | ground (15,16).
+   Regras de execução: hover sobre monstro→attack; NPC→interact; drop→pickup;
+   AOE targeting→ground; demais→default (manopla). */
+#view {
+  cursor: url('/ui/cursors/cursor_default.png') 0 0, default;
+}
+#view.cursor-attack {
+  cursor: url('/ui/cursors/cursor_attack.png') 2 2, crosshair !important;
+}
+#view.cursor-interact {
+  cursor: url('/ui/cursors/cursor_interact.png') 12 4, pointer !important;
+}
+#view.cursor-pickup {
+  cursor: url('/ui/cursors/cursor_pickup.png') 16 16, pointer !important;
+}
+#view.cursor-select {
+  cursor: url('/ui/cursors/cursor_default.png') 0 0, default !important;
+}
+#view.cursor-ground {
+  cursor: url('/ui/cursors/ground_target.png') 15 16, crosshair !important;
+}
+/* UI Silent Dark usa o mini-triângulo metálico como cursor base */
+.silent-dark,
+.silent-dark button,
+.silent-dark [data-tab] {
+  cursor: url('/ui/cursors/cursor_default.png') 0 0, default;
+}
+.silent-dark .silent-close,
+.silent-dark button[data-action],
+.silent-dark [data-tab] {
+  cursor: url('/ui/cursors/cursor_default.png') 0 0, pointer !important;
+}
+
+/* MenuWnd (visual cliente): fileira de medalhões, mesmo tamanho, sem painel. */
+#l2-menuwnd {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+/* Opacidade padrão por medalhão: cada um fica na opacidade de repouso e só
+   o que está sob o mouse vai a 100% (a janela em si não esmaece o conjunto). */
+#l2-menuwnd.brpc-wnd {
+  opacity: 1 !important;
+}
+#l2-menuwnd .menu-medallion {
+  width: 34px;
+  height: 34px;
+  cursor: pointer;
+  border-radius: 50%;
+  opacity: var(--brpc-wnd-idle-opacity);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85));
+  transition: transform 0.12s ease, filter 0.12s ease, opacity 0.2s ease;
+}
+#l2-menuwnd .menu-medallion svg { display: block; pointer-events: none; }
+#l2-menuwnd .menu-medallion:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.9)) brightness(1.15);
+}
+#l2-menuwnd .menu-medallion:active {
+  transform: scale(0.94);
+}
+
+/* AUTHORED active-toggle marker: a buff with duration -1 is the active
+   signal (gateway M10), but neither MagicSkillWnd.uc nor ShortcutWnd.uc
+   draws an active-toggle state (both checked — silent), so a plain border
+   stands in. */
+.l2-toggle-active {
+  box-shadow: inset 0 0 0 1px #e3c47e, 0 0 5px rgba(227,196,126,.8);
+  border-radius: 2px;
+}
+/* Brilho original de "ativado" (L2_SkillTime.ToggleEffect, 13 quadros a 9/s;
+   js/ui/toggle-fx.js): por cima dos atalhos com soulshot/potion em uso
+   automático ou skill de alternar ligada — desktop e os 5 slots do mobile. */
+html.l2-toggle-fx-ready :is(#l2-shortcutwnd .shortcut-slot, #mobile-consumables .mc-slot).l2-toggle-active::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-raise-3);
+  pointer-events: none;
+  background: var(--l2-toggle-fx) 0 0 / 1300% 100% no-repeat;
+  animation: l2-toggle-fx var(--l2-toggle-fx-time, 1.444s) steps(13) infinite;
+}
+@keyframes l2-toggle-fx { to { background-position-x: 108.3333%; } }
+
+/* SkillWnd cells are pitch-sized wrappers: the ring belongs on the 34px
+   slot art (first child), not on the wrapper. */
+.l2-skill-cell.l2-toggle-active { box-shadow: none; }
+.l2-skill-cell.l2-toggle-active > div:first-child {
+  box-shadow: inset 0 0 0 1px #e3c47e, 0 0 5px rgba(227,196,126,.8);
+  border-radius: 2px;
+}

@@ -1,0 +1,225 @@
+
+/* Indicador de rolagem: aparece só com texto excedente (regra .is-scrollable). */
+.chat-scroll-track { display: none; }
+/* Botão W/T (teclado físico): só no desktop. */
+body.mobile-mode #chat .chat-keymode-btn { display: none !important; }
+@media (max-width: 900px) { #chat .chat-keymode-btn { display: none !important; } }
+
+/* ==========================================================================
+   Chat (desktop e mobile) — visual cliente. O mobile mantém só posição, altura por gesto e toque duplo.
+   Sem arte retail: fundo escuro em degradê, texto com sombra, rolagem dourada
+   à esquerda, abas em texto com o prefixo do canal colorido e campo escuro.
+   ========================================================================== */
+/* (desktop e mobile) */
+  #chat.silent-dark {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;   /* vence o .silent-dark do mobile */
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    overflow: visible;
+  }
+  #chat .chat-art {
+    background: none !important;
+  }
+  #chat.silent-dark #chat-head {
+    background: transparent !important;
+    border-bottom: none;
+  }
+  /* Mensagens descem até encostar nas abas (sem o vão retail entre os dois). */
+  #chat #chat-body,
+  #chat #chat-log {
+    height: auto !important;
+    bottom: 46px !important;
+  }
+  #chat.silent-dark #chat-body {
+    background: linear-gradient(90deg, rgba(6, 8, 11, 0.58) 0%,
+      rgba(6, 8, 11, 0.34) 65%, rgba(6, 8, 11, 0.14) 100%) !important;
+    border-radius: 3px;
+  }
+  body.mobile-mode #chat.silent-dark #chat-body {
+    background: linear-gradient(90deg, rgba(6, 8, 11, 0.42) 0%,
+      rgba(6, 8, 11, 0.22) 65%, rgba(6, 8, 11, 0.06) 100%) !important;
+  }
+
+  /* Linhas: 12px com sombra. */
+  #chat #chat-log {
+    font-size: 12px;
+    line-height: 1.45;
+    text-shadow: 0 1px 2px #000, 0 0 2px rgba(0, 0, 0, 0.85);
+    /* barra nativa escondida: o indicador dourado (.chat-scroll-track) a substitui */
+    scrollbar-width: none;
+  }
+  #l2-systemmsgwnd .chat-scroll-track.is-scrollable,
+  #chat .chat-scroll-track.is-scrollable {
+    display: block;
+    width: 2px;
+    margin-left: 5.5px; /* centro em 8.5px: mesma coluna dos ícones */
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 1px;
+  }
+  #l2-systemmsgwnd .chat-scroll-thumb,
+  #chat .chat-scroll-thumb {
+    position: absolute;
+    left: 0;
+    width: 2px;
+    background: #c9a55a;
+    border-radius: 1px;
+    box-shadow: 0 0 3px rgba(201, 165, 90, 0.6);
+  }
+  #chat #chat-log .line {
+    font-style: normal;
+    padding: 0 2px 0 13px;
+  }
+  #chat.silent-dark #chat-log::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Abas: nome original + prefixo do canal colorido; ativa em branco com traço dourado. */
+  #chat.silent-dark #chat-tabs {
+    background: transparent;
+    border-top: none;
+  }
+  #chat.silent-dark .chat-tab {
+    background: none !important;
+    gap: 3px;
+    color: #9aa0a8;
+    font: 500 11px/1 -apple-system, "Segoe UI", sans-serif;
+    text-shadow: 0 1px 2px #000;
+    border-top: none;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+  }
+  #chat.silent-dark .chat-tab:hover {
+    background: none !important;
+    color: #e5e7eb;
+  }
+  #chat.silent-dark .chat-tab.active {
+    background: none !important;
+    color: #fff !important;
+    font-weight: 700;
+    border-top: none !important;
+    border-bottom-color: #c9a55a;
+    text-shadow: 0 1px 2px #000;
+  }
+  #chat .chat-tab-prefix { font-weight: 700; }
+  #chat .chat-tab-prefix[data-prefix="+"] { color: #c77dff; }
+  #chat .chat-tab-prefix[data-prefix="#"] { color: #4ade80; }
+  #chat .chat-tab-prefix[data-prefix="@"] { color: #60a5fa; }
+  #chat .chat-tab-prefix[data-prefix="$"] { color: #a3e635; }
+
+  /* Campo de digitação: poço escuro só na linha de baixo (a faixa retail
+     cobre abas + campo; as abas ficam sobre o fundo transparente). */
+  #chat .chat-input-well {
+    background: none !important;
+  }
+  #chat .chat-input-well::after {
+    content: '';
+    position: absolute;
+    left: 22px;
+    right: 3px;
+    bottom: 3px;
+    height: 18px;
+    background: rgba(4, 5, 7, 0.72);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    border-radius: 2px;
+  }
+  #chat #chat-input {
+    color: #f5f1e6;
+    font-size: 12px;
+  }
+
+  /* Faixa superior do chat: arrastar muda só a altura. */
+  #chat.silent-dark #chat-head {
+    cursor: ns-resize;
+  }
+
+  /* Janela de sistema (bloco de cima): mesmo visual do chat. */
+  #l2-systemmsgwnd.silent-dark {
+    background: linear-gradient(90deg, rgba(6, 8, 11, 0.58) 0%,
+      rgba(6, 8, 11, 0.34) 65%, rgba(6, 8, 11, 0.14) 100%) !important;
+    border: none !important;
+    border-radius: 3px !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    overflow: visible !important;
+  }
+  #l2-systemmsgwnd .sys-head {
+    height: 14px !important;
+    background: transparent !important;
+    border-bottom: none !important;
+    justify-content: flex-end !important;
+    cursor: ns-resize !important;
+  }
+  #l2-systemmsgwnd .sys-title {
+    display: none;
+  }
+  #l2-systemmsgwnd #systemmsg-log {
+    top: 14px !important;
+    padding: 0 2px 2px 13px !important;
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+    text-shadow: 0 1px 2px #000, 0 0 2px rgba(0, 0, 0, 0.85);
+    scrollbar-width: none;
+  }
+  #l2-systemmsgwnd #systemmsg-log > div {
+    font-size: 12px !important;
+  }
+  #l2-systemmsgwnd #systemmsg-log::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Mini botão de modo do teclado: W = WASD, T = chat (texto direto). */
+  /* Coluna de ícones (13x13, centro x=8.5px = barra de rolagem):
+     engrenagem na linha das abas, W/T na linha do campo. */
+  #chat .chat-keymode-btn,
+  #chat .chat-side-btn:not(.disabled) {
+    left: 2px !important;
+    top: auto !important;
+    width: 13px !important;
+    height: 13px !important;
+    padding: 0 !important;
+    box-sizing: border-box;
+  }
+  #chat .chat-side-btn:not(.disabled) {
+    bottom: 28px !important;
+  }
+  #chat .chat-keymode-btn {
+    bottom: 5px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 700 8px/1 -apple-system, "Segoe UI", sans-serif;
+    color: #c9a55a;
+    background: rgba(10, 12, 15, 0.8);
+    box-shadow: inset 0 0 0 1px rgba(201, 165, 90, 0.7), 0 1px 3px rgba(0, 0, 0, 0.7);
+    border-radius: 2px;
+    user-select: none;
+  }
+  #chat .chat-keymode-btn.is-chat {
+    color: #0a0c0f;
+    background: #c9a55a;
+  }
+  #chat .chat-keymode-btn:hover {
+    box-shadow: inset 0 0 0 1px #f5f1e6, 0 1px 3px rgba(0, 0, 0, 0.7);
+  }
+
+  /* Botão de filtro vira mini engrenagem dourada; os botões sem função somem. */
+  #chat .chat-side-btn {
+    background: none !important;
+  }
+  #chat .chat-side-btn.disabled {
+    display: none;
+  }
+  #chat .chat-side-btn:not(.disabled) {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23c9a55a' d='M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z' transform='translate(-1 0)'/%3E%3C/svg%3E")
+      center / 9px 9px no-repeat, rgba(10, 12, 15, 0.8) !important;
+    box-shadow: inset 0 0 0 1px rgba(201, 165, 90, 0.7), 0 1px 3px rgba(0, 0, 0, 0.7);
+    border-radius: 2px;
+  }
+  #chat .chat-side-btn:not(.disabled):hover {
+    box-shadow: inset 0 0 0 1px #f5f1e6, 0 1px 3px rgba(0, 0, 0, 0.7);
+  }

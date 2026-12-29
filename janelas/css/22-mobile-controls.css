@@ -1,0 +1,205 @@
+/* World diagnostics must not cover character selection or creation. */
+body:has(#charcreate-overlay, #charsel-overlay) > [aria-label="Inspeção world picking"],
+body:has(#charcreate-overlay, #charsel-overlay) > [aria-label="Inspeção camera inspection"] {
+  display: none;
+}
+
+#mobile-gamepad {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-gamepad);
+  pointer-events: none;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -webkit-touch-callout: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  touch-action: none;
+}
+
+/* janela alta aberta: o HUD do celular passa para baixo dela (mobile-controls.js), senao a faixa cobre o X */
+body.mobile-hud-below #mobile-gamepad { z-index: var(--z-hud-bar); }
+
+/* Dedicated left touch surface: restrita estritamente ao quadrante inferior esquerdo (nunca no meio da tela) */
+.joystick-touch-zone {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: min(320px, 38vw);
+  height: min(290px, 48vh);
+  pointer-events: auto;
+  touch-action: none;
+  /* abaixo do chat (z 11): onde as áreas se cruzam, o toque é do chat */
+  z-index: var(--z-hud-pill);
+  background: transparent;
+}
+
+#mobile-gamepad button,
+#mobile-gamepad .wheel-skill-slot,
+#mobile-gamepad .consumable-slot,
+#mobile-gamepad .wheel-atk-btn,
+#mobile-gamepad .wheel-target-btn,
+#mobile-gamepad .wheel-refresh-btn,
+#mobile-gamepad .mobile-fullscreen-btn {
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  outline: none !important;
+}
+
+#mobile-gamepad button:focus,
+#mobile-gamepad button:focus-visible,
+#mobile-gamepad button:active {
+  outline: none !important;
+  box-shadow: none;
+}
+
+/* Mini Botão Discreto de Tela Cheia (Fullscreen) no Canto Superior Direito */
+.mobile-fullscreen-btn {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.70);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1.2px solid rgba(234, 179, 8, 0.50);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  color: #facc15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  outline: none !important;
+  z-index: var(--z-mobile-corner);
+  transition: transform 0.12s ease, opacity 0.2s ease;
+}
+
+.mobile-fullscreen-btn svg {
+  width: 11px;
+  height: 11px;
+}
+
+.mobile-fullscreen-btn:active {
+  transform: scale(0.90);
+  background: rgba(234, 179, 8, 0.35);
+}
+
+
+
+
+/* Some completamente quando o jogo estiver no modo tela cheia */
+:fullscreen .mobile-fullscreen-btn,
+:-webkit-full-screen .mobile-fullscreen-btn,
+body.is-fullscreen .mobile-fullscreen-btn,
+.mobile-fullscreen-btn.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Joystick Virtual Flutuante Dinâmico (Lado Esquerdo)
+   ========================================================================== */
+
+:root {
+  /* roda de ações: fração do tamanho original (era 1 -> 0,95 -> 0,90 -> 0,77;
+     dono, 2026-12-13: ~15% menor) */
+  --l2-wheel-scale: 0.77;
+  /* repouso do joystick: centro na mesma linha horizontal do centro do ATK.
+     ATK fica a 145px (canvas 310 - centro 165) da base da roda, que é escalada
+     a partir do canto inferior direito. */
+  --l2-joy-rest-bottom: calc(max(10px, env(safe-area-inset-bottom))
+    + 145px * var(--l2-mobile-scale, 1) * var(--l2-wheel-scale)
+    - var(--l2-joy-diameter, 126px) / 2);
+}
+
+.floating-joystick-base {
+  /* Joystick cliente (padrão atual dos jogos de ação mobile): anel fino e
+     translúcido que quase some em repouso, pino como medalhão escuro com aro
+     dourado e um arco de direção que acende na borda para onde se move. */
+  position: fixed;
+  left: max(28px, env(safe-area-inset-left));
+  bottom: var(--l2-joy-rest-bottom);
+  top: auto;
+  width: var(--l2-joy-diameter, 126px);
+  height: var(--l2-joy-diameter, 126px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(10, 12, 15, 0.18) 0%, rgba(10, 12, 15, 0.42) 100%);
+  border: 1.5px solid rgba(232, 207, 138, 0.32);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  opacity: 0.5;
+  visibility: visible;
+  transition: opacity 0.18s ease, border-color 0.18s ease;
+  transform-origin: center center;
+  z-index: var(--z-joystick);
+}
+
+.floating-joystick-base.active {
+  opacity: 1 !important;
+  border-color: rgba(232, 207, 138, 0.55) !important;
+}
+
+/* anel interno sutil (substitui a mira tracejada com linhas cardeais) */
+.joystick-outer-ring {
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+/* arco de direção: acende na borda para onde o jogador está indo */
+.joystick-dir {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: var(--joy-mag, 0);
+  background: conic-gradient(from calc(var(--joy-angle, 0deg) - 38deg),
+    rgba(242, 217, 143, 0.95) 0deg, rgba(242, 217, 143, 0.95) 76deg, transparent 76deg);
+  /* closest-side: 100% = borda do círculo -> só um traço de 3px no contorno */
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  filter: drop-shadow(0 0 4px rgba(242, 217, 143, 0.8));
+  transition: opacity 0.12s ease;
+}
+
+/* pino: medalhão escuro com aro dourado (mesma linguagem da roda de ações) */
+.floating-joystick-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--l2-joy-knob, 50px);
+  height: var(--l2-joy-knob, 50px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, #4a545a 0%, #1d2225 62%, #0a0c0d 100%);
+  border: 2px solid #b68c3f;
+  box-shadow: 0 0 0 1px rgba(12, 8, 3, 0.95), 0 4px 12px rgba(0, 0, 0, 0.7),
+    inset 0 1px 1px rgba(255, 236, 170, 0.35);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.floating-joystick-base.active .floating-joystick-knob {
+  border-color: #f2d98f;
+  box-shadow: 0 0 0 1px rgba(12, 8, 3, 0.95), 0 0 14px rgba(242, 217, 143, 0.45),
+    inset 0 1px 1px rgba(255, 236, 170, 0.45);
+}
+
+/* ponto central do pino */
+.floating-joystick-knob::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgba(242, 217, 143, 0.55);
+  pointer-events: none;
+}

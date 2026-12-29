@@ -1,0 +1,126 @@
+
+
+/* HUD radar on mobile: 92x92 map (the Royale client's size at a 375 px-high
+   screen), top right, left of the fullscreen/zoom column (radarwnd.js).
+   Not scaled by --l2-mobile-scale: 92 is already the on-screen size.
+   Desktop uses the 212x212 glass window instead. */
+#RadarWnd.radar-mobile {
+  position: fixed;
+  top: max(4px, env(safe-area-inset-top));
+  right: calc(max(8px, env(safe-area-inset-right)) + 26px);
+  width: 92px;
+  height: 92px;
+  border: 1px solid rgba(217, 181, 99, 0.55);
+  border-radius: 4px;
+  overflow: hidden;
+  background: #050706;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  z-index: var(--z-mobile-corner);
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+/* HUD radar no DESKTOP (visual cliente): mapa quadrado com moldura dourada
+   dupla e marca "N", nome da zona e coordenadas abaixo, botões numa coluna
+   fora do mapa (à esquerda). O mobile usa #RadarWnd.radar-mobile acima. */
+#RadarWnd.radar-desktop {
+  opacity: 1 !important;   /* dono, 2026-12-21: o radar do desktop não usa a transparência de repouso */
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: var(--z-hud-bar);
+  pointer-events: auto;
+  user-select: none;
+}
+/* Moldura: faixa dourada metálica (5px = FRAME_PAD em radarwnd.js) com fio
+   escuro por fora e por dentro. */
+#RadarWnd.radar-desktop .radar-frame {
+  position: relative;
+  padding: 4px;
+  background: linear-gradient(135deg, #f7e08a 0%, #c9962f 28%, #f3d36f 50%,
+    #a87a22 72%, #f0cf6a 100%);
+  border: 1px solid #2b1f08;
+  box-shadow: 0 0 0 1px rgba(247, 224, 138, 0.35), 0 4px 14px rgba(0, 0, 0, 0.7);
+}
+#RadarWnd.radar-desktop .radar-frame canvas {
+  box-shadow: 0 0 0 1px #2b1f08, inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+/* Alça de redimensionamento: cantoneira dourada no canto inferior esquerdo. */
+#RadarWnd.radar-desktop .radar-resize {
+  position: absolute;
+  left: -3px;
+  bottom: -3px;
+  width: 14px;
+  height: 14px;
+  cursor: nesw-resize;
+  border-left: 3px solid #f7e08a;
+  border-bottom: 3px solid #f7e08a;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8));
+  touch-action: none;
+}
+#RadarWnd.radar-desktop .radar-resize::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  bottom: 2px;
+  width: 5px;
+  height: 5px;
+  border-left: 2px solid #c9962f;
+  border-bottom: 2px solid #c9962f;
+}
+#RadarWnd.radar-desktop .radar-resize:hover {
+  border-color: #fff4c4;
+}
+#RadarWnd.radar-desktop .radar-north {
+  position: absolute;
+  left: 50%;
+  top: -7px;
+  width: 13px;
+  height: 13px;
+  transform: translateX(-50%) rotate(45deg);
+  background: #0b0c0e;
+  border: 1px solid #f3d36f;
+  box-shadow: 0 0 0 1px #2b1f08, 0 1px 3px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+#RadarWnd.radar-desktop .radar-north span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-45deg);
+  font: 700 8px/1 Georgia, "Times New Roman", serif;
+  color: #f5f1e6;
+}
+#RadarWnd.radar-desktop .radar-zone {
+  margin-top: 5px;
+  text-align: center;
+  font: 600 11px/1.2 Georgia, "Times New Roman", serif;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  color: #e9dfc6;
+  text-shadow: 0 1px 2px #000, 0 0 2px #000;
+}
+#RadarWnd.radar-desktop .radar-coords {
+  margin-top: 1px;
+  text-align: center;
+  font: 500 10px/1.2 -apple-system, "Segoe UI", sans-serif;
+  color: #b8b0a0;
+  text-shadow: 0 1px 2px #000;
+}
+#RadarWnd.radar-desktop .radar-controls {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 6px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#RadarWnd.radar-desktop .radar-controls > div {
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
+}
+#RadarWnd.radar-desktop .radar-controls > div:hover {
+  opacity: 1;
+}

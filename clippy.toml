@@ -1,0 +1,3 @@
+disallowed-methods = [
+    { path = "wgpu::util::DeviceExt::create_buffer_init", reason = "entra em pânico se a placa cair nessa hora; use `Placa::buffer_com`" },
+]

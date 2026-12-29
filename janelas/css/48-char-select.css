@@ -1,0 +1,265 @@
+
+/* ==========================================================================
+   Tela de desconexão (js/ui/disconnect-overlay.js): escurece o jogo inteiro
+   ========================================================================== */
+#brpc-disconnect {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-topmost);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(3px) grayscale(0.6);
+  -webkit-backdrop-filter: blur(3px) grayscale(0.6);
+  animation: brpc-dc-in 0.35s ease-out;
+}
+@keyframes brpc-dc-in { from { opacity: 0; } to { opacity: 1; } }
+#brpc-disconnect .dc-panel {
+  width: min(420px, 90vw);
+  padding: 22px 24px 20px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(20, 21, 24, 0.97), rgba(10, 11, 13, 0.97));
+  border: 1px solid rgba(201, 165, 90, 0.5);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 14px 44px rgba(0, 0, 0, 0.8);
+  color: #ece4d2;
+  font-family: -apple-system, "Segoe UI", sans-serif;
+}
+#brpc-disconnect .dc-title {
+  font: 600 17px/1.3 Georgia, "Times New Roman", serif;
+  letter-spacing: 0.1em;
+  color: #e8cf8a;
+  margin-bottom: 10px;
+}
+#brpc-disconnect .dc-body { font-size: 14px; line-height: 1.45; color: #d8d0bd; margin-bottom: 18px; }
+#brpc-disconnect .dc-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+#brpc-disconnect .dc-btn {
+  min-width: 140px;
+  min-height: 40px;
+  padding: 8px 14px;
+  background: rgba(10, 12, 15, 0.8);
+  border: 1px solid rgba(201, 165, 90, 0.45);
+  color: #f0e9d8;
+  font-size: 14px;
+  cursor: pointer;
+}
+#brpc-disconnect .dc-btn.dc-primary { border-color: #e8cf8a; color: #f2d98f; }
+#brpc-disconnect .dc-btn:hover, #brpc-disconnect .dc-btn:focus-visible { background: rgba(201, 165, 90, 0.18); outline: none; }
+
+/* ==========================================================================
+   Tela de seleção de personagem (js/ui/charselect-screen.js)
+   ========================================================================== */
+:is(#charsel-overlay, #charcreate-overlay) {
+  position: fixed; inset: 0; z-index: var(--z-char-screen); overflow: hidden; color: #d8d2c4;
+  font-family: Tahoma, 'Segoe UI', Arial, sans-serif; user-select: none;
+  --cs-s: 1;
+  --cs-serif: 'Cinzel', 'Trajan Pro', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+}
+:is(#charsel-overlay, #charcreate-overlay) .cs-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, transparent 30%, rgba(0, 0, 0, .78) 100%),
+    repeating-linear-gradient(90deg, rgba(120, 130, 100, .05) 0 90px, rgba(0, 0, 0, 0) 90px 190px),
+    radial-gradient(ellipse 60% 70% at 55% 30%, rgba(150, 140, 95, .22), transparent 70%),
+    linear-gradient(180deg, #1b2523 0%, #121815 55%, #0a0c0b 100%);
+}
+:is(#charsel-overlay, #charcreate-overlay) .cs-stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+:is(#charsel-overlay, #charcreate-overlay) .cs-nametag {
+  position: absolute; display: none; transform: translate(-50%, -100%);
+  font-size: 14px; color: #f2eee2; text-shadow: 0 1px 3px #000, 0 0 6px #000; pointer-events: none;
+}
+:is(#charsel-overlay, #charcreate-overlay) .cs-loading {
+  position: absolute; left: calc(50% + var(--cs-shift, 0px)); top: 41%; transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  font-family: var(--cs-serif); letter-spacing: .12em; font-size: 13px; color: #cdbf9a;
+}
+:is(#charsel-overlay, #charcreate-overlay) .cs-spinner {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 2px solid rgba(201, 165, 90, .25); border-top-color: #d9b56f;
+  animation: cs-spin .9s linear infinite;
+}
+:is(#charsel-overlay, #charcreate-overlay) .cs-loading.is-error .cs-spinner { display: none; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-loading.is-error { color: #d98a7a; }
+@keyframes cs-spin { to { transform: rotate(360deg); } }
+
+/* Janelas: painel escuro, borda dourada fina, cantoneiras */
+:is(#charsel-overlay, #charcreate-overlay) .cs-wnd {
+  position: absolute; box-sizing: border-box;
+  background: linear-gradient(180deg, rgba(26, 21, 15, .94), rgba(9, 7, 5, .96));
+  border: 1px solid rgba(196, 160, 92, .55);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .65), inset 0 0 0 1px rgba(0, 0, 0, .6);
+}
+:is(#charsel-overlay, #charcreate-overlay) .cs-corner { position: absolute; width: 0; height: 0; transform: scale(var(--sx, 1), var(--sy, 1)); }
+:is(#charsel-overlay, #charcreate-overlay) .cs-corner:nth-of-type(1) { left: -1px; top: -1px; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-corner:nth-of-type(2) { right: -1px; top: -1px; --sx: -1; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-corner:nth-of-type(3) { left: -1px; bottom: -1px; --sy: -1; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-corner:nth-of-type(4) { right: -1px; bottom: -1px; --sx: -1; --sy: -1; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-corner::before, :is(#charsel-overlay, #charcreate-overlay) .cs-corner::after {
+  content: ''; position: absolute; background: #d9b56f;
+}
+:is(#charsel-overlay, #charcreate-overlay) .cs-corner::before { left: -3px; top: 0; width: 12px; height: 1px; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-corner::after { left: 0; top: -3px; width: 1px; height: 12px; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-title {
+  position: relative; height: 24px; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, #3a2e1b, #1a140b); border-bottom: 1px solid rgba(196, 160, 92, .55);
+}
+:is(#charsel-overlay, #charcreate-overlay) .cs-title-text {
+  font-family: var(--cs-serif); font-size: 12px; letter-spacing: .22em; color: #e6d5a8; text-transform: uppercase;
+}
+:is(#charsel-overlay, #charcreate-overlay) .cs-counter {
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 10px; color: #a8a08c;
+}
+
+:is(#charsel-overlay, #charcreate-overlay) .cs-col {
+  position: absolute; left: 14px; top: 14px; width: 250px; display: flex; flex-direction: column; gap: 8px;
+  height: calc((100% - 28px) / var(--cs-s)); transform: scale(var(--cs-s)); transform-origin: top left;
+}
+:is(#charsel-overlay, #charcreate-overlay) .cs-col .cs-wnd { position: relative; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-left { flex: none; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-delline { display: none; font-size: 11px; color: #e0705f; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-row { display: flex; align-items: center; gap: 10px; font-size: 11px; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-lbl { color: #a8a08c; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-select {
+  flex: 1; min-width: 0; height: 24px; padding: 0 6px; color: #efe8d8; font-size: 12px;
+  background: rgba(8, 8, 8, .8); border: 1px solid rgba(214, 196, 160, .25); outline: none;
+}
+:is(#charsel-overlay, #charcreate-overlay) .cs-select:focus { border-color: #b8964f; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-classline { font-size: 12px; color: #efe8d8; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-statrow { display: flex; align-items: center; gap: 8px; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-gauges { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-split { justify-content: space-between; color: #a8a08c; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-split b { color: #efe8d8; font-weight: 600; margin-left: 4px; }
+
+:is(#charsel-overlay, #charcreate-overlay) .cs-list { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-cards {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; overflow-x: hidden;
+  background: rgba(0, 0, 0, .45); scrollbar-width: thin; scrollbar-color: #6b5530 transparent;
+}
+:is(#charsel-overlay, #charcreate-overlay) .cs-card {
+  flex: none; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 3px 12px 3px 10px;
+  background: transparent; border: 0; border-left: 2px solid transparent; color: inherit; cursor: pointer; text-align: left;
+}
+:is(#charsel-overlay, #charcreate-overlay) .cs-card:hover { background: rgba(201, 165, 90, .07); }
+:is(#charsel-overlay, #charcreate-overlay) .cs-card.is-selected { background: rgba(201, 165, 90, .14); border-left-color: #d9b56f; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-card-lv {
+  position: relative; flex: none; width: 26px; height: 26px; display: grid; place-items: center;
+}
+:is(#charsel-overlay, #charcreate-overlay) .cs-card-lv::before {
+  content: ''; position: absolute; width: 19px; height: 19px; transform: rotate(45deg);
+  border: 1px solid #c9a55a; background: #0d0e11;
+}
+:is(#charsel-overlay, #charcreate-overlay) .cs-card-lv b { position: relative; font: 600 11px/1 Georgia, serif; color: #f5f1e6; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-card-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-card-name { font-size: 12px; color: #efe8d8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-card-class { font-size: 10px; color: #8f8776; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-card-del { font-size: 10px; color: #e0705f; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-card-del:empty { display: none; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-card.is-pending .cs-card-name { color: #b9a9a0; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-card-slot { font-size: 10px; color: #6f6858; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-hint { font-size: 10px; color: #8f8776; text-shadow: 0 1px 3px #000; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-hint.is-warn { color: #e0a090; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-msg { display: none; padding: 5px 12px; font-size: 11px; color: #e0705f; border-top: 1px solid rgba(196, 160, 92, .3); }
+/* INICIAR: centro inferior, alinhado ao centro horizontal do 3D (deslocado por --cs-shift). */
+:is(#charsel-overlay, #charcreate-overlay) .cs-startblock {
+  position: absolute; left: calc(50% + var(--cs-shift, 0px)); bottom: 14px; width: 240px;
+  transform: translateX(-50%) scale(var(--cs-s)); transform-origin: bottom center;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+}
+:is(#charsel-overlay, #charcreate-overlay) .cs-start { flex: none; width: 100%; margin: 0; --cta-h: 30px; font-size: 12px; }
+/* Gestos do palco 3D: arrastar gira, roda/pinça dão zoom; nada rola a página. */
+:is(#charsel-overlay, #charcreate-overlay) .cs-stage { touch-action: none; cursor: grab; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-stage:active { cursor: grabbing; }
+/* Lista PERSONAGENS no padrão .brpc-wnd (opacidade em repouso/ativa vem do padrão);
+   mantém a moldura dourada no lugar do fundo/borda genéricos (!important vs !important: o id vence). */
+:is(#charsel-overlay, #charcreate-overlay) .cs-list.brpc-wnd {
+  background: linear-gradient(180deg, rgba(26, 21, 15, .94), rgba(9, 7, 5, .96)) !important;
+  border: 1px solid rgba(196, 160, 92, .55) !important;
+  border-radius: 0 !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .65), inset 0 0 0 1px rgba(0, 0, 0, .6) !important;
+}
+
+:is(#charsel-overlay, #charcreate-overlay) .cs-actions {
+  right: 14px; bottom: 14px; width: 116px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+  transform: scale(var(--cs-s)); transform-origin: bottom right;
+}
+:is(#charsel-overlay, #charcreate-overlay) .cs-btn {
+  height: 24px; font-size: 11px; color: #e6d5a8; cursor: pointer;
+  background: linear-gradient(180deg, #2c2518, #16110a); border: 1px solid rgba(196, 160, 92, .5);
+}
+:is(#charsel-overlay, #charcreate-overlay) .cs-btn:hover:not(:disabled) { filter: brightness(1.3); }
+:is(#charsel-overlay, #charcreate-overlay) .cs-btn:disabled { opacity: .45; cursor: not-allowed; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-danger { background: linear-gradient(180deg, #6e1d1d, #3a0d0d); border-color: #8a3a3a; color: #f0cfc8; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-exit { background: rgba(6, 6, 6, .8); border-color: rgba(214, 196, 160, .3); color: #cfc7b3; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-start:disabled { opacity: .45; filter: grayscale(.6); cursor: not-allowed; }
+
+/* Diálogo de exclusão */
+:is(#charsel-overlay, #charcreate-overlay) .cs-modal {
+  position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, .55);
+}
+:is(#charsel-overlay, #charcreate-overlay) .cs-modal.is-open { display: flex; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-dialog { position: relative; width: 320px; transform: scale(var(--cs-s)); }
+:is(#charsel-overlay, #charcreate-overlay) .cs-dlg-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-dlg-text { font-size: 12px; line-height: 1.5; color: #e6dfcd; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-dlg-btns { display: flex; gap: 10px; justify-content: flex-end; }
+:is(#charsel-overlay, #charcreate-overlay) .cs-dlg-btns .cs-btn { min-width: 84px; }
+
+/* --- Seleção de personagem no celular (.cs-touch): alvos de toque reais >= 44px.
+   Os painéis são escalados por --cs-s (min 0.5); aqui cada medida é dividida por
+   --cs-s para sair em pixels reais depois da escala. Desktop não é afetado. --- */
+:is(#charsel-overlay, #charcreate-overlay).cs-touch .cs-startblock { width: calc(230px / var(--cs-s)); gap: calc(6px / var(--cs-s)); }
+:is(#charsel-overlay, #charcreate-overlay).cs-touch .cs-start { --cta-h: calc(48px / var(--cs-s)); font-size: calc(16px / var(--cs-s)); }
+:is(#charsel-overlay, #charcreate-overlay).cs-touch .cs-hint { font-size: calc(11px / var(--cs-s)); }
+:is(#charsel-overlay, #charcreate-overlay).cs-touch .cs-actions {
+  width: calc(150px / var(--cs-s)); padding: calc(10px / var(--cs-s)); gap: calc(8px / var(--cs-s));
+}
+:is(#charsel-overlay, #charcreate-overlay).cs-touch .cs-btn { height: calc(46px / var(--cs-s)); font-size: calc(15px / var(--cs-s)); }
+:is(#charsel-overlay, #charcreate-overlay).cs-touch .cs-dialog { width: calc(340px / var(--cs-s)); }
+:is(#charsel-overlay, #charcreate-overlay).cs-touch .cs-dlg-text { font-size: calc(14px / var(--cs-s)); }
+:is(#charsel-overlay, #charcreate-overlay).cs-touch .cs-dlg-btns .cs-btn { min-width: calc(110px / var(--cs-s)); }
+/* Botão de tela cheia (mesmo do jogo): área de toque maior que o desenho de 22px. */
+:is(#charsel-overlay, #charcreate-overlay) .mobile-fullscreen-btn {
+  z-index: var(--z-raise-3); -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none;
+}
+:is(#charsel-overlay, #charcreate-overlay) .mobile-fullscreen-btn::after { content: ''; position: absolute; inset: -12px; border-radius: 50%; }
+
+/* ==========================================================================
+   Diálogo de confirmação cliente (js/ui/confirm-dialog.js) — mesma linguagem
+   da tela de seleção: painel escuro, borda dourada, título serif com ◆.
+   ========================================================================== */
+.brpc-confirm {
+  position: fixed; inset: 0; z-index: var(--z-confirm);
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+.brpc-confirm-panel {
+  width: min(340px, calc(100vw - 32px));
+  background: linear-gradient(180deg, rgba(28, 24, 18, 0.98), rgba(12, 11, 9, 0.98));
+  border: 1px solid rgba(196, 160, 92, 0.55);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+  padding: 14px 18px 16px;
+  color: #e6dfcd;
+}
+.brpc-confirm-title {
+  text-align: center; font-family: Cinzel, Trajan, "Times New Roman", serif;
+  letter-spacing: 2px; text-transform: uppercase; color: #e7c77a; font-size: 13px;
+  padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid rgba(196, 160, 92, 0.3);
+}
+.brpc-confirm-text { font-size: 13px; line-height: 1.5; text-align: center; margin-bottom: 16px; }
+.brpc-confirm-btns { display: flex; gap: 10px; justify-content: center; }
+.brpc-confirm-btn {
+  min-width: 110px; height: 32px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.06); color: #ddd; font: 13px/1 Tahoma, Verdana, sans-serif;
+  border: 1px solid rgba(196, 160, 92, 0.4);
+}
+.brpc-confirm-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.brpc-confirm-ok { background: linear-gradient(180deg, #8a6a2e, #5c4419); color: #f6e7c1; border-color: rgba(231, 199, 122, 0.7); }
+.brpc-confirm-ok:hover { background: linear-gradient(180deg, #9c7835, #6a4f1e); }
+@media (pointer: coarse) {
+  .brpc-confirm-panel { width: min(400px, calc(100vw - 32px)); padding: 16px 20px 18px; }
+  .brpc-confirm-title { font-size: 15px; }
+  .brpc-confirm-text { font-size: 15px; }
+  .brpc-confirm-btn { min-width: 130px; height: 46px; font-size: 15px; }
+}

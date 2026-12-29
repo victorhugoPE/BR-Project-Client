@@ -1,0 +1,62 @@
+/* GM inspection of characters, clans, items, skills and quests. Everything here hangs from .ar-gm-tools or .ar-gm-tools-* */
+.ar-gm-tools { max-width: calc(100vw - 16px); font-size: 12px; }
+.ar-gm-tools button { font: inherit; cursor: pointer; }
+.ar-gm-tools-search { display: flex; gap: 6px; margin-bottom: 6px; }
+.ar-gm-tools-input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--ew-gold-line);
+  border-radius: 3px;
+  background: rgba(12, 11, 9, 0.6);
+  color: var(--ew-text);
+  font: inherit;
+  user-select: text;
+}
+.ar-gm-tools-btn {
+  padding: 4px 12px;
+  border: 1px solid var(--ew-gold-line);
+  border-radius: 3px;
+  background: rgba(201, 165, 90, 0.12);
+  color: var(--ew-gold-hi);
+}
+.ar-gm-tools-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--ew-gold-line); }
+.ar-gm-tools-tab { flex: 1 0 auto; padding: 5px 6px; border: 0; background: none; color: var(--ew-dim); }
+.ar-gm-tools-tab.is-on { color: var(--ew-gold-hi); background: radial-gradient(ellipse at 50% 100%, rgba(201, 165, 90, 0.16), transparent 70%); }
+.ar-gm-tools-view {
+  height: min(380px, calc(100vh - 170px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 6px 4px 0 0;
+}
+.ar-gm-tools-empty { color: var(--ew-dim); text-align: center; margin: 24px 0; }
+.ar-gm-tools-who { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+.ar-gm-tools-who b { color: var(--ew-gold-hi); font-size: 13px; }
+.ar-gm-tools-who span { color: var(--ew-dim); }
+.ar-gm-tools-worn { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 8px; }
+.ar-gm-tools-pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 14px; }
+.ar-gm-tools-row { display: flex; align-items: center; gap: 8px; min-height: 26px; padding: 3px 0; border-bottom: 1px solid rgba(201, 165, 90, 0.1); }
+.ar-gm-tools-icon { flex: none; width: 26px; height: 26px; border-radius: 3px; background: rgba(12, 11, 9, 0.6) center / cover no-repeat; }
+.ar-gm-tools-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ar-gm-tools-tag { color: var(--ew-gold); font-size: 11px; white-space: nowrap; }
+.ar-gm-tools-side { min-width: 48px; text-align: right; color: var(--ew-dim); white-space: nowrap; }
+.ar-gm-tools-dim { opacity: 0.55; }
+
+/* atalho do desktop, abaixo de Teleporte/Buffer; no celular o MENU tem o item */
+.ar-gm-tools-open {
+  position: fixed;
+  right: 8px;
+  top: calc(50% + 56px);
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--ew-gold-line);
+  border-radius: 50%;
+  background: rgba(12, 11, 9, 0.75);
+  color: var(--ew-gold-hi);
+  font: 700 12px/1 -apple-system, "Segoe UI", Inter, sans-serif;
+  cursor: pointer;
+  z-index: var(--z-desk-services);
+}
+.ar-gm-tools-open[hidden] { display: none; }
+body.mobile-mode .ar-gm-tools-open { display: none; }

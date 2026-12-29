@@ -1,0 +1,30 @@
+{
+  "name": "br-project-client-gateway",
+  "version": "1.0.0",
+  "description": "WebSocket gateway between the browser and the Interlude login and game servers",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "start": "node bun-or-node.js src/server.js",
+    "start:bun": "bun src/server.js",
+    "test": "bun test",
+    "verify": "bun test",
+    "bench": "bun run benchmark/gateway-full-bench.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "GPL-3.0-only",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "http-proxy": "^1.18.1",
+    "mysql2": "^3.26.6",
+    "pg": "^8.23.1",
+    "ws": "^8.21.1"
+  },
+  "devDependencies": {
+    "mitata": "^1.0.34"
+  }
+}

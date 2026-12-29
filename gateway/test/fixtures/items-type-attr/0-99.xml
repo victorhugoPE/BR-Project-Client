@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE list SYSTEM "item.dtd">
+<!-- Synthetic server-format fixture (game/data/items schema). -->
+<list>
+  <weapon id="2" name="Long Sword">
+    <set name="crystal_type" value="NONE"/>
+    <set name="type" value="SWORD"/>
+    <equip><slot id="RIGHT_HAND"/></equip>
+  </weapon>
+  <weapon id="14" name="Bow">
+    <set name="crystal_type" value="NONE"/>
+    <set name="type" value="BOW"/>
+    <equip><slot id="LEFT_RIGHT_HAND"/></equip>
+  </weapon>
+  <weapon id="248" name="Dual Sword">
+    <set name="type" value="DUAL"/>
+  </weapon>
+  <etcitem id="57" name="Adena">
+    <set name="type" value="MONEY"/>
+  </etcitem>
+  <armor id="21" name="Shirt">
+    <set name="type" value="LIGHT"/>
+  </armor>
+</list>

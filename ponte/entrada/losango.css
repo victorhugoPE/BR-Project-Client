@@ -1,0 +1,17 @@
+/* O losango do nível dentro do jogo (dono, 26/12, com um print de modelo): aro dourado de luz corrida, linha preta por fora, miolo
+   escuro com um calor no meio e número leve. Só ele: a caixa de 44 px fica, e as barras não saem do lugar. */
+/* A opacidade é a da janela inteira, como nas outras (dono, 27/12). */
+#l2-statuswnd > div > div:first-child > div {
+  width: 37px !important; height: 37px !important; border: 0 !important; border-radius: 1px;
+  background: conic-gradient(from 156deg, #a57f3e 0deg, #cda55a 24deg, #f1e0b8 66deg, #f8eed6 112deg, #f5d592 168deg, #fbdd9b 360deg) !important;
+  box-shadow: 0 0 0 1.500px #17130c, 0 0 9px 1px rgba(246, 208, 128, .42), 0 2px 7px rgba(0, 0, 0, .65) !important;
+}
+#l2-statuswnd > div > div:first-child > div::before {
+  content: ''; position: absolute; inset: 2.500px;
+  background: radial-gradient(circle at 50% 50%, #5a4327 0%, #3a2b19 20%, #17120c 48%, #0b0a07 100%);
+  box-shadow: inset 0 0 0 1px #1b160e, inset 0 0 5px rgba(250, 218, 150, .26);
+}
+#l2-statuswnd > div > div:first-child > span {
+  font: 400 17px/1 Cinzel, "Palatino Linotype", Palatino, serif !important; color: #f6f1e4 !important;
+  text-shadow: 0 0 4px rgba(0, 0, 0, .9), 0 1px 1px #000 !important; font-variant-numeric: lining-nums;
+}

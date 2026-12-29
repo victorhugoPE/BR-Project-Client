@@ -1,0 +1,32 @@
+/* manufacture store, try-on, freight and trade updates. Everything here hangs from .ar-shop-extra or .ar-shop-extra-* */
+.ar-shop-extra { max-width: calc(100vw - 8px); }
+.ar-shop-extra .ew-body { max-height: 260px; }
+.ar-shop-extra-foot { flex: none; display: flex; flex-direction: column; gap: 3px; padding: 6px 8px 8px; }
+.ar-shop-extra-foot:empty { display: none; }
+.ar-shop-extra-row { display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 2px 4px;
+  border: 1px solid transparent; border-bottom-color: rgba(201, 165, 90, 0.1); }
+.ar-shop-extra-row.is-pick { cursor: pointer; }
+.ar-shop-extra-row.is-on { border-color: var(--ew-gold); background: rgba(201, 165, 90, 0.12); }
+.ar-shop-extra-row.is-short .ar-shop-extra-have, .ar-shop-extra .is-short .ew-val { color: #ff8a7a; }
+.ar-shop-extra-icon { width: 32px; height: 32px; flex: none; background: rgba(0, 0, 0, 0.45); }
+.ar-shop-extra-icon img { width: 100%; height: 100%; display: block; }
+.ar-shop-extra-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ar-shop-extra-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ar-shop-extra-sub { color: var(--ew-dim); font-size: 10.5px; }
+.ar-shop-extra-have { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ar-shop-extra-input { box-sizing: border-box; width: 92px; height: 24px; flex: none; padding: 0 6px;
+  border: 1px solid var(--ew-gold-line); background: rgba(0, 0, 0, 0.45); color: var(--ew-text); font: inherit;
+  user-select: text; }
+.ar-shop-extra .ew-body > .ar-shop-extra-input { width: 100%; }
+.ar-shop-extra-btn { height: 28px; padding: 0 12px; border: 1px solid var(--ew-gold-line); cursor: pointer;
+  background: rgba(12, 11, 9, 0.75); color: var(--ew-text); font-weight: 600; font-size: 11.5px; }
+.ar-shop-extra-btn.is-main { border-color: var(--ew-gold); color: var(--ew-gold-hi); }
+.ar-shop-extra-btn.is-wide { display: block; width: 100%; margin-top: 4px; }
+.ar-shop-extra-btn:disabled { opacity: 0.4; cursor: default; }
+.ar-shop-extra-buttons { display: grid; grid-template-columns: 1fr 2fr; gap: 6px; }
+.ar-shop-extra-why { min-height: 14px; color: #ff8a7a; font-size: 10.5px; text-align: center; }
+.ar-shop-extra-why:empty { display: none; }
+.ar-shop-extra-empty { padding: 14px 4px; color: var(--ew-dim); text-align: center; }
+body.mobile-mode .ar-shop-extra .ew-body { max-height: calc(100vh - 200px); }
+body.mobile-mode .ar-shop-extra-btn { height: 36px; }
+body.mobile-mode .ar-shop-extra-input { height: 30px; }

@@ -1,0 +1,59 @@
+
+/* Auto Poção (js/ui/autopotionwnd.js): ícone · rótulo · barra dourada · % */
+#l2-autopotionwnd .ew-body { padding: 8px 10px 10px; overflow: visible; }
+.ap-row { display: flex; align-items: center; gap: 8px; height: 34px; }
+.ap-row + .ap-row { margin-top: 4px; }
+.ap-icon { width: 28px; height: 28px; flex: none; border: 1px solid var(--ew-gold-line);
+  background: rgba(0, 0, 0, 0.45); }
+.ap-icon img { width: 100%; height: 100%; display: block; pointer-events: none; }
+.ap-row.is-empty .ap-icon img { opacity: 0.35; filter: grayscale(1); }
+.ap-label { width: 20px; flex: none; font: 600 11px/1 var(--ew-serif); color: var(--ew-dim);
+  letter-spacing: 0.04em; }
+.ap-pct { width: 34px; flex: none; text-align: right; font: 600 11.5px/1 ui-monospace, Menlo, monospace;
+  color: var(--ew-gold-hi); }
+.ap-row.is-off .ap-pct { color: var(--ew-dim); }
+.ap-range { flex: 1; min-width: 0; height: 18px; margin: 0; background: transparent;
+  -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: none; }
+.ap-range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--ew-gold) var(--ap-fill, 50%), rgba(255, 255, 255, 0.12) var(--ap-fill, 50%)); }
+.ap-range::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); }
+.ap-range::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--ew-gold); }
+.ap-range::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px;
+  border-radius: 50%; background: var(--ew-gold-hi); border: 2px solid #f4ead2; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6); }
+.ap-range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--ew-gold-hi);
+  border: 2px solid #f4ead2; }
+body.mobile-mode .ap-row { height: 40px; }
+body.mobile-mode .ap-range::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -8px; }
+
+/* ==========================================================================
+   Loja (ShopWnd) e troca (MultiSellWnd): miolo; moldura vem do padrão ouro.
+   ========================================================================== */
+.l2-shop-pick {
+  position: absolute; right: 10px; width: 56%; overflow: hidden; white-space: nowrap;
+  text-overflow: ellipsis; text-align: right; pointer-events: none;
+  font: 600 11px/1.3 -apple-system, "Segoe UI", Inter, sans-serif; color: var(--ew-gold-hi);
+}
+.l2-multisell-row {
+  display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 2px 4px;
+  font: 400 11.5px/1.3 -apple-system, "Segoe UI", Inter, sans-serif; color: var(--ew-text);
+}
+.l2-multisell-row.is-entry { cursor: pointer; border-bottom: 1px solid rgba(201, 165, 90, 0.1); }
+.l2-multisell-row.is-entry:hover { background: rgba(201, 165, 90, 0.08); }
+.l2-multisell-row.is-selected { background: rgba(201, 165, 90, 0.2); box-shadow: inset 2px 0 0 var(--ew-gold); }
+.l2-multisell-row.is-short .l2-multisell-icon { opacity: 0.45; }
+.l2-multisell-row.is-short .l2-multisell-name { color: var(--ew-dim); }
+.l2-multisell-row.is-short .l2-multisell-sub { color: #c4685c; }
+.l2-multisell-icon { flex: 0 0 32px; height: 32px; background: rgba(0, 0, 0, 0.35); }
+.l2-multisell-icon img { width: 32px; height: 32px; display: block; }
+.l2-multisell-text { min-width: 0; flex: 1; }
+.l2-multisell-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.l2-multisell-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ew-dim); font-size: 11px; }
+.l2-multisell-sub.is-missing { color: #d8705f; }
+.l2-multisell-sub.is-enough { color: #9fb07a; }
+.l2-multisell-btn.is-disabled { opacity: 0.4; cursor: default !important; }
+input.l2-multisell-amount {
+  position: absolute; box-sizing: border-box; padding: 0 4px; text-align: right;
+  background: rgba(0, 0, 0, 0.45); border: 1px solid var(--ew-gold-line); color: var(--ew-text);
+  font: 12px -apple-system, "Segoe UI", Inter, sans-serif;
+}
+input.l2-multisell-amount:disabled { opacity: 0.45; }

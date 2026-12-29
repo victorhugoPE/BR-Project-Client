@@ -1,0 +1,29 @@
+/* O cenário de entrada (a árvore da aldeia élfica) por trás do login, dos servidores e dos personagens. */
+#entrada-viva { position: fixed; inset: 0; z-index: calc(var(--z-char-screen) - 1); width: 100%; height: 100%; pointer-events: none; background: var(--ent-ceu) 50% 50% / cover no-repeat; }
+#login-screen { background: var(--ent-ceu); }
+/* Até a imagem da hora chegar, só o céu dela: a do dia piscaria em quem abre o jogo de noite. */
+html { --ent-ceu: linear-gradient(#2c3a52, #3a3a42); }
+html[data-hora=dia] { --ent-ceu: linear-gradient(#7fa6d8, #d9dfe4 60%, #b89a6c); }
+html[data-hora=tarde] { --ent-ceu: linear-gradient(#a892a8, #f0c98e 60%, #6d4128); }
+html[data-hora=noite] { --ent-ceu: linear-gradient(#1f3457, #31496b 60%, #3a3a44); }
+html.com-entrada #login-screen { z-index: calc(var(--z-char-screen) + 1); }   /* acima da camada, também enquanto some */
+html.com-entrada:not(.brpc-resuming) #login-screen { background: none; }
+#login-screen::before, #login-screen > #login-beam, #login-screen > #login-atmosphere { display: none; }
+/* Só as bordas escurecem um pouco. */
+html.com-entrada :is(#charsel-overlay, #charcreate-overlay) .cs-bg { background: radial-gradient(ellipse 80% 95% at 55% 50%, transparent 55%, rgba(34, 21, 6, .30) 100%); }
+html.com-entrada :is(#charsel-overlay, #charcreate-overlay) .cs-hint { color: #f7edd3; text-shadow: 0 1px 2px #1c1004, 0 0 8px rgba(28, 16, 4, .9); }
+.login-pausa .lp-toca, .login-pausa.esta-parado .lp-pausa { display: none; }
+.login-pausa.esta-parado .lp-toca { display: block; }
+#login-screen.login-kb-open > .login-pausa { display: none; }
+/* O logo fica sobre folhas claras: uma sombra suave atrás o destaca. */
+#login-screen > .login-logo { animation: none; opacity: 1; filter: brightness(1.12) drop-shadow(0 2px 3px rgba(20, 10, 0, .95)) drop-shadow(0 0 16px rgba(20, 10, 0, .75)); }
+#login-screen::after {
+  content: ''; position: absolute; z-index: 1; left: 50%; top: 0; width: min(560px, 90vw); height: 30%; transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(ellipse 50% 50% at 50% 46%, rgba(24, 13, 2, .50), transparent 100%);
+}
+html.brpc-resuming #login-screen::after { display: none; }
+/* Os painéis entram quando a câmera está chegando. Em cada um, e não na coluna: opacidade no pai desliga o desfoque deles. */
+html.com-entrada #charsel-overlay#charsel-overlay > :not(.cs-bg, .cs-stage, .cs-nametag, .cs-col),
+html.com-entrada #charsel-overlay#charsel-overlay > .cs-col > * { opacity: var(--ent-paineis, 1) !important; animation: none; }
+:is(#charsel-overlay, #charcreate-overlay).cs-na-praca :is(.cs-stage, .cs-nametag) { opacity: var(--ent-praca, 1); }
+@media (max-height: 600px) { html.com-entrada :is(#charsel-overlay, #charcreate-overlay) .cs-hint { white-space: nowrap; } }

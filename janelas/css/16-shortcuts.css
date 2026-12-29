@@ -1,0 +1,130 @@
+
+/* ShortcutWnd slots (js/ui/shortcutwnd.js)
+
+   Exactly the same rule as the InventoryWnd cells below, and for the same
+   reason. `L2UI_CH3.ShortcutWnd.shortcut_back` already paints all twelve
+   slot wells — 32px interiors inside a 34px bevel, mined by
+   tools/ui/mine_shortcutslots.py and now drawn at the offset that puts them
+   under the xdat's slot rects. The slot element sits ON that well, so it
+   must not fill or frame itself: the rounded rgba box with its own 1px
+   border was hiding the retail art. It only became visible as a "bar" at
+   all because the plate underneath was missing entirely (see
+   shortcutwnd.js's header), so the boxes were the only thing on screen.
+   Only the transient states draw, as an inset ring that stays inside the
+   32px well rather than growing the element. */
+.shortcut-slot {
+  position: absolute; cursor: pointer; overflow: visible;
+}
+.shortcut-slot:hover { box-shadow: inset 0 0 0 1px #c9a959; }
+.shortcut-slot img { width: 100%; height: 100%; display: block; }
+.shortcut-btn.disabled { opacity: .35; cursor: default; pointer-events: none; }
+
+/* ==========================================================================
+   SILENT DARK — ShortcutWnd & Multi-Bar Expansion
+   ========================================================================== */
+#l2-shortcutwnd {
+  user-select: none;
+}
+
+/* Padrão cliente (.brpc-wnd--bare): sem painel nem placa retail atrás das barras.
+   Cada slot desenha o próprio poço escuro; a janela inteira segue a opacidade
+   em repouso / ativa ao clicar do padrão. */
+#l2-shortcutwnd .shortcut-page {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+#l2-shortcutwnd .shortcut-slot {
+  background: rgba(10, 12, 15, 0.72);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(255, 255, 255, 0.07),
+    0 2px 5px rgba(0, 0, 0, 0.55);
+  border-radius: 2px;
+}
+
+#l2-shortcutwnd .consumable-count {
+  position: absolute;
+  right: 1px;
+  bottom: 0;
+  z-index: var(--z-raise-2);
+  font: 700 8px/1 -apple-system, "Segoe UI", sans-serif;
+  color: #fff;
+  text-shadow: 0 1px 2px #000, 0 0 2px #000;
+  pointer-events: none;
+}
+
+/* Tooltip de hover dos slots (nome, Lv., comandos da action, quantidade) */
+#l2-shortcut-tip {
+  position: fixed;
+  z-index: var(--z-topmost);
+  display: none;
+  pointer-events: none;
+  padding: 5px 8px;
+  max-width: 240px;
+  background: var(--brpc-wnd-bg);
+  border: 1px solid var(--brpc-wnd-border);
+  border-radius: var(--brpc-wnd-radius);
+  box-shadow: var(--brpc-wnd-shadow);
+  font: 11px/1.35 -apple-system, "Segoe UI", sans-serif;
+  color: #f5f1e6;
+  white-space: nowrap;
+}
+#l2-shortcut-tip .tip-name { font-weight: 700; }
+#l2-shortcut-tip .tip-sub { color: #c9a55a; font-size: 10px; }
+
+#l2-shortcutwnd .shortcut-slot:hover {
+  box-shadow: inset 0 0 0 1px #c9a55a, 0 0 0 1px rgba(0, 0, 0, 0.9) !important;
+}
+
+#l2-shortcutwnd .shortcut-slot.locked {
+  cursor: default;
+}
+
+/* Controles laterais (setas, nº da página, expand/rotate/lock): discretos,
+   acendem ao passar o mouse. */
+#l2-shortcutwnd .shortcut-btn,
+#l2-shortcutwnd [data-control="PageNumTextBox"] {
+  opacity: 0.45;
+  filter: saturate(0.4);
+  transition: opacity 0.15s ease, filter 0.15s ease;
+}
+#l2-shortcutwnd .shortcut-btn:hover {
+  opacity: 1;
+  filter: none;
+}
+
+/* Barra de EXP verde sob os atalhos (só desktop, como a própria barra). */
+#l2-shortcutwnd .shortcut-exp-bar {
+  background: rgba(6, 8, 10, 0.85);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(255, 255, 255, 0.06);
+  border-radius: 2px;
+  overflow: hidden;
+}
+#l2-shortcutwnd .shortcut-exp-label {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-raise-1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 8px/1 -apple-system, "Segoe UI", sans-serif;
+  color: #fff;
+  text-shadow: 0 1px 2px #000, 0 0 2px #000;
+  pointer-events: none;
+}
+#l2-shortcutwnd .shortcut-exp-label.is-vertical {
+  writing-mode: vertical-rl;
+}
+#l2-shortcutwnd .shortcut-exp-fill {
+  background: linear-gradient(180deg, #6ee06a, #2f9a3a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: width 0.3s ease-out, height 0.3s ease-out;
+}
+
+/* MenuWnd / SystemMenuWnd buttons (js/ui/menuwnd.js) */
+.menu-btn { border-radius: 4px; }
+.menu-btn:hover { background: rgba(201,169,89,.18); }
+.menu-btn.disabled { opacity: .35; cursor: default; pointer-events: none; }
+.sysmenu-btn { border-radius: 4px; }
+.sysmenu-btn:hover { filter: brightness(1.25); }
+.sysmenu-btn.disabled { opacity: .35; cursor: default; }

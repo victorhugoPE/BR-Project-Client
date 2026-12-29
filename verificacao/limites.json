@@ -1,0 +1,7 @@
+{
+  "wasm": {
+    "pastas": ["saida/web"],
+    "margem": 1.1,
+    "limiteBrotliBytes": 3000000
+  }
+}

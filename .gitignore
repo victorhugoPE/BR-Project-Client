@@ -1,0 +1,26 @@
+target/
+saida/
+node_modules/
+.DS_Store
+*.log
+.env*
+# Nada extraído do jogo entra aqui: os arquivos são lidos da pasta do cliente anterior.
+*.ktx2
+*.utx
+*.unr
+*.gltf
+*.glb
+*.bin
+*.chunk
+*.zst
+*.wav
+*.ogg
+*.mp3
+web/pkg/
+# Gateway: o que nasce rodando (preferências são dados dos jogadores).
+gateway/data/
+gateway/.governor-*
+# dados do jogo (mapas, texturas, sons): nunca entram aqui
+dados-do-jogo
+publicar/remoto.config.json
+publicar/cabecalho.html

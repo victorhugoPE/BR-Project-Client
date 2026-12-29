@@ -1,0 +1,20 @@
+/* item enchant, augmentation and skill enchant. Everything here hangs from .ar-forge or .ar-forge-* */
+.ar-forge .ew-body { display: flex; flex-direction: column; gap: 5px; }
+.ar-forge-list { display: flex; flex-direction: column; flex: none; gap: 3px; max-height: 190px; overflow-y: auto; }
+.ar-forge-list--tall { max-height: 290px; }
+.ar-forge-row { display: flex; flex: none; align-items: center; gap: 8px; min-height: 40px; padding: 3px 6px;
+  border: 1px solid transparent; background: rgba(0, 0, 0, 0.3); color: var(--ew-text); font: inherit; text-align: left; }
+button.ar-forge-row { cursor: pointer; }
+button.ar-forge-row:hover, .ar-forge-row--on { border-color: var(--ew-gold); }
+.ar-forge-icon { width: 32px; height: 32px; flex: none; }
+.ar-forge-text { display: flex; flex-direction: column; min-width: 0; }
+.ar-forge-name { font-weight: 600; }
+.ar-forge-note { color: var(--ew-dim); }
+.ar-forge-msg { text-align: center; color: var(--ew-dim); white-space: pre-line; }
+.ar-forge-msg--ok { color: #8fe08a; font-weight: 700; }
+.ar-forge-msg--bad { color: #ff9a8a; font-weight: 700; }
+.ar-forge-attr { text-align: center; color: var(--ew-gold-hi); }
+.ar-forge-btn { flex: none; min-height: 32px; border: 1px solid var(--ew-gold-line); background: rgba(12, 11, 9, 0.75);
+  color: var(--ew-text); font: inherit; font-weight: 600; cursor: pointer; }
+.ar-forge-btn--main { border-color: var(--ew-gold); color: var(--ew-gold-hi); }
+.ar-forge-btn:disabled { opacity: 0.4; cursor: default; }

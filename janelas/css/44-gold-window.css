@@ -1,0 +1,211 @@
+
+/* ==========================================================================
+   Janela "cliente ouro" (js/ui/kit-cliente.js) — padrão do print de referência
+   do dono (2026-12-12), no tamanho compacto das janelas do jogo (Status
+   256x335). Opacidade em repouso/ativa continua vindo do .brpc-wnd.
+   ========================================================================== */
+:root {
+  --ew-gold: #c9a55a;
+  --ew-gold-hi: #e3c47e;
+  --ew-gold-line: rgba(201, 165, 90, 0.32);
+  --ew-text: #ece4d1;
+  --ew-dim: #a29c8e;
+  --ew-serif: 'Cinzel', 'Trajan Pro', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+}
+.brpc-wnd.ew-chrome {
+  background: linear-gradient(180deg, rgba(40, 34, 25, 0.96) 0, rgba(24, 21, 17, 0.95) 90px,
+    rgba(15, 13, 11, 0.95) 100%) !important;
+  border: 1px solid rgba(201, 165, 90, 0.34) !important;
+  border-radius: 2px !important;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.85), 0 8px 24px rgba(0, 0, 0, 0.7) !important;
+}
+.ew-wnd {
+  position: fixed;
+  z-index: var(--z-panel);
+  flex-direction: column;
+  max-height: calc(100vh - 16px);
+  color: var(--ew-text);
+  font: 400 11.5px/1.3 -apple-system, "Segoe UI", Inter, sans-serif;
+  user-select: none;
+}
+.ew-corner {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 0 solid var(--ew-gold);
+  pointer-events: none;
+}
+.ew-corner--tl { left: -1px; top: -1px; border-left-width: 1px; border-top-width: 1px; }
+.ew-corner--tr { right: -1px; top: -1px; border-right-width: 1px; border-top-width: 1px; }
+.ew-corner--bl { left: -1px; bottom: -1px; border-left-width: 1px; border-bottom-width: 1px; }
+.ew-corner--br { right: -1px; bottom: -1px; border-right-width: 1px; border-bottom-width: 1px; }
+.ew-head {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: move;
+}
+.ew-head::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ew-gold-line) 15%, var(--ew-gold-line) 85%, transparent);
+}
+.ew-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 600 12px/1.2 var(--ew-serif);
+  font-variant: small-caps;
+  letter-spacing: 0.14em;
+  color: var(--ew-gold-hi);
+  text-shadow: 0 1px 2px #000;
+}
+.ew-title::before, .ew-title::after {
+  content: '◆';
+  font-size: 7px;
+  vertical-align: 2px;
+  color: var(--ew-gold);
+  margin: 0 6px;
+}
+.ew-close {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #cfc8b8;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ew-close:hover { color: #fff; }
+.ew-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 7px 7px 8px 10px;
+  scrollbar-gutter: stable;
+}
+/* barra de rolagem lateral sempre visível (dourada, no padrão da janela) */
+.ew-body::-webkit-scrollbar { width: 3px; }
+.ew-body::-webkit-scrollbar-track { background: transparent; }
+.ew-body::-webkit-scrollbar-thumb { background: rgba(201, 165, 90, 0.45); border-radius: 2px; }
+.ew-body::-webkit-scrollbar-thumb:hover { background: rgba(227, 196, 126, 0.8); }
+@supports not selector(::-webkit-scrollbar) {
+  .ew-body { scrollbar-width: thin; scrollbar-color: rgba(201, 165, 90, 0.45) transparent; }
+}
+.ew-sec {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 9px 0 4px;
+  font: 600 11.5px/1 var(--ew-serif);
+  font-variant: small-caps;
+  letter-spacing: 0.12em;
+  color: var(--ew-gold);
+}
+.ew-sec::before { content: '◆'; font-size: 7px; }
+.ew-sec::after { content: ''; flex: 1; height: 1px; background: var(--ew-gold-line); }
+.ew-grid { display: grid; gap: 2px 12px; }
+.ew-grid--2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ew-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ew-row { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; padding: 0 2px; }
+.ew-lbl { color: var(--ew-dim); white-space: nowrap; }
+.ew-val { color: var(--ew-text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ew-pval { color: var(--ew-text); }
+.ew-tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 7px 0 7px; border-bottom: 1px solid var(--ew-gold-line); }
+.ew-tab {
+  padding: 4px 4px;
+  border: 0;
+  background: none;
+  color: #ddd5c4;
+  font: 600 11.5px/1.2 -apple-system, "Segoe UI", Inter, sans-serif;
+  cursor: pointer;
+}
+.ew-tab:not(.is-on)::before { content: '◆'; font-size: 7px; vertical-align: 1px; color: var(--ew-gold); margin-right: 5px; }
+.ew-tab.is-on {
+  color: var(--ew-gold-hi);
+  background: radial-gradient(ellipse at 50% 100%, rgba(201, 165, 90, 0.16), transparent 70%);
+}
+.ew-tab:hover:not(.is-on) { color: var(--ew-text); }
+.ew-panels { display: grid; }
+.ew-panel { grid-area: 1 / 1; min-width: 0; }
+.ew-panel.is-off { visibility: hidden; }
+.ew-bar {
+  position: relative;
+  box-sizing: border-box;
+  height: 14px;
+  background: #0c0b09;
+  border: 1px solid #4d4130;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+}
+.ew-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; }
+.ew-bar--hp .ew-bar-fill { background: linear-gradient(180deg, #d0574a, #a8382a 55%, #8e2a1f); }
+.ew-bar--mp .ew-bar-fill { background: linear-gradient(180deg, #5a86e2, #3b66c8 55%, #2c4fa6); }
+.ew-bar--cp .ew-bar-fill { background: linear-gradient(180deg, #e2a35a, #c3873e 55%, #a56d2a); }
+.ew-bar--exp .ew-bar-fill { background: linear-gradient(180deg, #ecca85, #d3ad66 55%, #b38d4a); }
+.ew-bar--load .ew-bar-fill { background: linear-gradient(180deg, #9c8a64, #7d6c49); }
+.ew-bar-txt {
+  position: relative;
+  display: block;
+  text-align: center;
+  font-size: 10px;
+  line-height: 12px;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 2px #000, 0 1px 1px #000;
+}
+
+/* --- Status (DetailStatusWnd) --- */
+.ds-view .ds-id { display: flex; gap: 8px; align-items: center; }
+.ds-view .ds-portrait {
+  flex: none;
+  width: 38px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 45%, #2a2620, #0d0c0a 75%);
+  border: 1px solid var(--ew-gold);
+  box-shadow: inset 0 0 0 1px #0b0a08, 0 0 0 1px rgba(0, 0, 0, 0.7);
+}
+.ds-view .ds-portrait svg { width: 30px; height: 30px; filter: drop-shadow(0 1px 2px #000); }
+.ds-view .ds-idtxt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ds-view .ds-name { font-size: 13px; font-weight: 700; color: var(--ew-text); }
+.ds-view .ds-line { display: flex; gap: 14px; white-space: nowrap; }
+.ds-view .ds-lv { font: 600 12.5px/1 var(--ew-serif); color: var(--ew-text); }
+.ds-view .ds-title-val { color: #b9a5f2; }
+.ds-view .ds-bars {
+  display: grid;
+  grid-template-columns: 22px 1fr 18px 1fr;
+  gap: 5px 6px;
+  align-items: center;
+}
+.ds-view .ds-bars .ew-lbl { font-size: 11px; }
+.ds-view .ds-bars .ds-wide { grid-column: 2 / 5; }
+.ds-view .ds-sp { font-weight: 600; font-variant-numeric: tabular-nums; grid-column: 2 / 5; }
+.ds-view .ds-bag { width: 14px; height: 14px; justify-self: center; }
+
+/* Barras de rolagem de qualquer área dentro de uma janela ouro: finas e
+   discretas, no dourado da moldura (vence o ciano do .silent-dark). */
+.ew-chrome ::-webkit-scrollbar { width: 3px; height: 3px; }
+.ew-chrome ::-webkit-scrollbar-track { background: transparent; }
+.ew-chrome ::-webkit-scrollbar-thumb { background: rgba(201, 165, 90, 0.45); border-radius: 2px; }
+.ew-chrome ::-webkit-scrollbar-thumb:hover { background: rgba(227, 196, 126, 0.8); }
+.silent-dark.ew-chrome * { scrollbar-width: thin; scrollbar-color: rgba(201, 165, 90, 0.45) transparent; }

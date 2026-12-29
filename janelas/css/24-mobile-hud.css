@@ -1,0 +1,321 @@
+
+
+/* ==========================================================================
+   Mobile Gamepad & Widescreen Touch Controls (Dynamic Floating Joystick)
+   ========================================================================== */
+
+/* No modo mobile, oculta estritamente a barra desktop de shortcuts, a barra inferior de menus e a barra informativa de ajuda */
+body.mobile-mode #hud,
+body.mobile-mode #hud.dev-visible,
+body.mobile-mode #fps-meter,
+body.mobile-mode #l2-shortcutwnd,
+body.mobile-mode #l2-menuwnd,
+body.mobile-mode #l2-menumasterwnd,
+body.mobile-mode #help {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  #hud,
+  #hud.dev-visible,
+  #fps-meter,
+  #l2-shortcutwnd,
+  #l2-menuwnd,
+  #l2-menumasterwnd,
+  #help {
+    display: none !important;
+  }
+}
+
+
+
+/* Mobile: 5 consumíveis da barra do desktop (shortcutwnd.js
+   _renderMobileConsumables) no meio, embaixo; somem com o chat aberto. */
+#mobile-consumables { display: none; }
+body.mobile-mode #mobile-consumables {
+  display: flex;
+  position: fixed;
+  left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  gap: 4px;   /* mesmo vão entre todos (sem separar shots de potions) */
+  z-index: var(--z-consumables);
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+/* redondos e do tamanho dos ícones de buff do mobile (30px × escala 0,70) */
+#mobile-consumables .mc-slot {
+  position: relative;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: rgba(10, 12, 15, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(201, 165, 90, 0.75), 0 1px 3px rgba(0, 0, 0, 0.8);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+#mobile-consumables .mc-slot.empty { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+#mobile-consumables .mc-slot img { width: 100%; height: 100%; display: block; pointer-events: none; }
+#mobile-consumables .mc-slot:active { filter: brightness(1.25); }
+#mobile-consumables .mc-slot.l2-toggle-active { box-shadow: inset 0 0 0 1.5px #f2d98f, 0 0 6px rgba(242, 217, 143, 0.8); }
+#mobile-consumables .mc-count {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  text-align: center;
+  font: 700 7px/1 -apple-system, "Segoe UI", sans-serif;
+  color: #fff;
+  text-shadow: 0 1px 2px #000, 0 0 2px #000;
+  pointer-events: none;
+}
+body.chat-panel-open #mobile-consumables,
+body.brpc-charpanel-open #mobile-consumables,
+body.brpc-mobilemenu-open #mobile-consumables,
+body.mobile-inventory-open #mobile-consumables { display: none; }
+
+
+
+/* 2. StatusWnd Mobile: compacto no quadrante TL. Visual e opacidade vêm do padrão .brpc-wnd. */
+body.mobile-mode #l2-statuswnd {
+  transform-origin: top left !important;
+  transform: scale(0.70) !important;      /* +3% (dono, 2026-12-20; era 0.68) */
+}
+
+@media (max-width: 900px) {
+  #l2-statuswnd {
+    transform-origin: top left !important;
+    transform: scale(0.70) !important;
+  }
+}
+
+/* Barra de XP do mobile (dono, 2026-12-20): linha fina em toda a borda de
+   baixo da tela; a parte acesa é o progresso do nível (main.js selfStatus). */
+#mobile-xp-bar { display: none; }
+body.mobile-mode #mobile-xp-bar {
+  display: block;
+  position: fixed;
+  left: 0; right: 0;
+  /* acima da barra de gestos: em tela cheia (viewport-fit=cover) a borda de
+     baixo fica embaixo dela e a linha sumia (dono, 2026-12-20) */
+  /* +2 px: em tela cheia a borda de baixo cortava parte da linha (dono, 2026-12-21) */
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 2px);
+  height: 2.5px;
+  z-index: var(--z-mobile-window);
+  pointer-events: none;
+  /* trilho visível de ponta a ponta: com XP baixo a parte acesa é curta e o
+     canto arredondado da tela a esconde; o trilho escuro sumia no chão */
+  background: rgba(232, 207, 138, 0.35);
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.55);
+}
+#mobile-xp-bar > i {
+  display: block; height: 100%; width: 0;
+  background: #8dff6e;
+  box-shadow: 0 0 4px rgba(141, 255, 110, 0.95);
+  transition: width 0.4s ease;
+}
+
+/* 3. AbnormalWnd (Buffs) Mobile: abaixo do StatusWnd no TL. Opacidade vem do padrão .brpc-wnd. */
+body.mobile-mode #l2-abnormalwnd {
+  transform-origin: top left !important;
+  transform: scale(0.70) !important;
+}
+
+@media (max-width: 900px) {
+  #l2-abnormalwnd {
+    transform-origin: top left !important;
+    transform: scale(0.70) !important;
+  }
+}
+
+/* Buffs no mobile (abnormalwnd.js _renderMobileStrip): uma fileira de ícones
+   redondos, 8 visíveis, arrastável para o lado; barrinha dourada de posição. */
+#l2-abnormalwnd.buffs-strip .bs-track {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  scrollbar-width: none;
+  padding: 1px;
+}
+#l2-abnormalwnd.buffs-strip .bs-track::-webkit-scrollbar { display: none; }
+#l2-abnormalwnd.buffs-strip .bs-cell {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #0b0b0d;
+  box-shadow: 0 0 0 1.5px rgba(201, 165, 90, 0.75), 0 1px 3px rgba(0, 0, 0, 0.8);
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+#l2-abnormalwnd.buffs-strip .bs-cell img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+#l2-abnormalwnd.buffs-strip .bs-bar {
+  position: relative;
+  height: 3px;
+  margin: 4px 2px 0;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.18);
+}
+#l2-abnormalwnd.buffs-strip .bs-thumb {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 2px;
+  background: #e2bd63;
+  box-shadow: 0 0 3px rgba(226, 189, 99, 0.7);
+}
+
+#l2-abnormalwnd .bs-cell { position: relative; }
+
+/* 5. TargetStatusWnd Mobile: Proporcional no topo central */
+body.mobile-mode #l2-targetstatuswnd {
+  top: max(6px, env(safe-area-inset-top)) !important;
+  left: 50% !important;
+  transform: translateX(-50%) scale(0.72) !important;
+  transform-origin: top center !important;
+}
+
+@media (max-width: 900px) {
+  #l2-targetstatuswnd {
+    top: max(6px, env(safe-area-inset-top)) !important;
+    left: 50% !important;
+    transform: translateX(-50%) scale(0.72) !important;
+    transform-origin: top center !important;
+  }
+}
+
+/* aviso do botão de tela cheia (mobile-controls.js showFsHint): Safari do iPhone
+   ou navegador que recusou a tela cheia */
+#mobile-fs-hint {
+  position: fixed; z-index: var(--z-fullscreen-hint);
+  top: calc(max(8px, env(safe-area-inset-top)) + 30px); right: max(8px, env(safe-area-inset-right));
+  max-width: min(300px, 80vw); padding: 9px 12px; border-radius: 6px;
+  background: rgba(12, 14, 20, .94); border: 1px solid rgba(234, 179, 8, .55);
+  color: #e6d7ae; font: 12px/1.4 -apple-system, "Segoe UI", sans-serif;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .6); pointer-events: auto;
+}
+
+/* 1. ChatWnd Mobile: Centralizado no quadrante BC com opacidade suave */
+body.mobile-mode #chat {
+  /* mobile: mais transparente em repouso para não tapar a cena */
+  --brpc-wnd-idle-opacity: 0.55;
+  width: 348px !important;
+  transform: translateX(-50%) scale(clamp(0.75, calc(52vw / 348), 1)) !important;
+  transform-origin: bottom center !important;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+  touch-action: none;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 900px) {
+  #chat {
+    width: 348px !important;
+    transform: translateX(-50%) scale(clamp(0.75, calc(52vw / 348), 1)) !important;
+    transform-origin: bottom center !important;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+    touch-action: none;
+    box-sizing: border-box !important;
+  }
+}
+
+/* Estado Oculto do Chat no Mobile */
+body.mobile-mode #chat.mobile-hidden,
+#chat.mobile-hidden {
+  display: none !important;
+}
+
+/* Mobile (pedido do dono, 2026-12-12): acima da barra de abas a caixa fica
+   SEM fundo (só o texto com sombra sobre a cena); a barra de rolagem dourada
+   aparece mais grossa sempre que há texto para rolar (.is-scrollable). */
+body.mobile-mode #chat.silent-dark.brpc-wnd,
+body.mobile-mode #chat.silent-dark.brpc-wnd #chat-head,
+body.mobile-mode #chat.silent-dark.brpc-wnd #chat-body.chat-art {
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* tocou no chat: ganha cor até tocar fora dele (chat.js, .chat-focused) */
+body.mobile-mode #chat.silent-dark.brpc-wnd.chat-focused #chat-body.chat-art {
+  background: linear-gradient(90deg, rgba(6, 8, 11, 0.62) 0%,
+    rgba(6, 8, 11, 0.42) 65%, rgba(6, 8, 11, 0.2) 100%) !important;
+}
+/* linha de 1px no topo do chat, amarela e sumindo nas pontas: o limite da
+   janela fica visível mesmo sem fundo */
+body.mobile-mode #chat.silent-dark::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  pointer-events: none;
+  z-index: var(--z-window-raised);
+  background: linear-gradient(90deg, rgba(226, 189, 99, 0) 0%,
+    rgba(226, 189, 99, 0.85) 22%, rgba(226, 189, 99, 0.85) 78%, rgba(226, 189, 99, 0) 100%);
+}
+body.mobile-mode #chat .chat-scroll-track.is-scrollable {
+  width: 4px;
+  margin-left: 4px;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 2px;
+}
+body.mobile-mode #chat .chat-scroll-thumb {
+  width: 4px;
+  background: #e2bd63;
+  border-radius: 2px;
+  box-shadow: 0 0 4px rgba(226, 189, 99, 0.8);
+}
+
+body.mobile-mode #chat:focus-within,
+body.mobile-mode #chat.is-focused,
+body.mobile-mode #chat:active,
+body.mobile-mode #chat:hover {
+  opacity: 1 !important;
+}
+
+body.mobile-mode #chat-head {
+  height: 12px !important;
+  opacity: 0.6;
+}
+
+/* resumo do chat (chat-feed.js): 3 linhas sem fundo, abaixo dos buffs */
+#chat-feed { display: none; }
+body.mobile-mode #chat-feed {
+  display: block;
+  position: fixed;
+  z-index: var(--z-hud-pill);
+  max-width: 30vw;                       /* mais estreito (dono, 2026-12-20) */
+  --brpc-wnd-idle-opacity: 0.6;           /* regra de ouro: 60% parado, 100% ao tocar */
+  /* 3 linhas visíveis; as anteriores ficam acima e o dedo rola para vê-las */
+  max-height: calc(3 * 1.4em);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-width: none;
+  pointer-events: auto;
+  font: 400 12px/1.4 -apple-system, "Segoe UI", sans-serif;
+  color: #e8e8e8;
+  text-shadow: 0 1px 2px #000, 0 0 2px rgba(0, 0, 0, 0.9);
+}
+#chat-feed::-webkit-scrollbar { display: none; }
+/* texto longo continua na linha de baixo, na sequência normal */
+#chat-feed .cf-line { white-space: normal; overflow-wrap: anywhere; }
+body.chat-panel-open #chat-feed,
+body.brpc-charpanel-open #chat-feed,
+body.brpc-mobilemenu-open #chat-feed,
+body.mobile-inventory-open #chat-feed { display: none; }

@@ -1,0 +1,530 @@
+
+/* ==========================================================================
+   Inventário Mobile Fullscreen em 3 Quadrantes (Padrão Disruptivo Showcase)
+   Q1 (Esquerda): Boneco 3D transparente + Paperdoll flutuante
+   Q2 (Centro): Bag + Categorias modernas + Grid touch + Footer (Adena/Peso/Trash)
+   Q3 (Direita): Slots de Atalhos Rápidos e Potions com suporte a Drag & Drop
+   ========================================================================== */
+
+#l2-inventorywnd.mobile-fullscreen-active {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  z-index: var(--z-mobile-fullscreen) !important;
+  overflow: hidden !important;
+}
+
+/* Oculta 100% dos elementos e fundos do inventário desktop antigo no modo mobile */
+#l2-inventorywnd.mobile-fullscreen-active > .desktop-only-ui,
+#l2-inventorywnd.mobile-fullscreen-active .desktop-only-ui,
+#l2-inventorywnd.mobile-fullscreen-active > .l2wnd-bar,
+#l2-inventorywnd.mobile-fullscreen-active > .l2wnd-body {
+  display: none !important;
+}
+
+.mobile-inventory-showcase {
+  display: none;
+}
+
+#l2-inventorywnd.mobile-fullscreen-active .mobile-inventory-showcase {
+  display: grid !important;
+  grid-template-columns: 33% 40% 27%;
+  width: 100vw;
+  height: 100vh;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: transparent !important;   /* o fundo ouro opaco vem do root */
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Oculta rigorosamente HUDs e status residuais que sobrepunham o inventário */
+html.mobile-inventory-open #l2-statuswnd,
+body.mobile-inventory-open #l2-statuswnd,
+html.mobile-inventory-open #chat,
+body.mobile-inventory-open #chat {
+  display: none !important;
+}
+
+/* --- Quadrante 1 (Esquerda ~33%): Fundo escuro de estúdio + Boneco + Paperdoll flutuante --- */
+.showcase-col-character {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background: radial-gradient(circle at 50% 50%, rgba(20, 28, 44, 0.70) 0%, rgba(14,12,10,0.98) 100%) !important;
+  border-right: 1px solid rgba(201,165,90,0.20);
+  pointer-events: auto;
+  overflow: hidden;
+}
+
+/* Viewport 3D isolado do personagem: suporta rotação 360° com 1 dedo e zoom com 2 dedos */
+.showcase-character-viewport {
+  position: absolute;
+  inset: 0;
+  background: transparent !important;
+  pointer-events: auto !important;
+  touch-action: none;
+  z-index: var(--z-raise-1);
+}
+
+.showcase-doll-left,
+.showcase-doll-right {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: var(--z-raise-3);
+}
+
+.showcase-doll-left {
+  left: max(10px, env(safe-area-inset-left));
+}
+
+.showcase-doll-right {
+  right: 12px;
+}
+
+.showcase-doll-bottom {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: max(10px, env(safe-area-inset-left));
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: var(--z-raise-3);
+}
+
+.sc-doll-slot {
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+  border: 1.2px solid rgba(201,165,90,0.35);
+  background: rgba(16,14,11,0.85);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.sc-doll-slot.filled {
+  border-color: #ca8a04;
+  background: rgba(12,11,9,0.95);
+  box-shadow: 0 0 8px rgba(234, 179, 8, 0.30);
+}
+
+.sc-doll-slot img {
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.sc-doll-slot span {
+  font-size: 8.5px;
+  color: #7d7668;
+  font-weight: 600;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.sc-presets-btn {
+  margin-left: auto;
+  padding: 6px 14px;
+  border-radius: 5px;
+  border: 1.2px solid rgba(202, 138, 4, 0.65);
+  background: rgba(20, 27, 40, 0.90);
+  color: #facc15;
+  font: 600 11.5px/1 -apple-system, sans-serif;
+  cursor: pointer;
+}
+
+/* --- Quadrante 2 (Centro ~40%): Bag + Categorias + Grid + Footer --- */
+.showcase-col-bag {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: rgba(14,12,10,0.95) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-right: 1px solid rgba(201,165,90,0.20);
+  padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) 10px;
+  overflow: hidden;
+}
+
+.sc-bag-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(201,165,90,0.18);
+}
+
+.sc-category-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sc-category-tabs::-webkit-scrollbar { display: none; }
+
+.sc-tab-btn {
+  padding: 5px 12px;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  color: #a29c8e;
+  font: 600 11.5px/1 -apple-system, sans-serif;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.sc-tab-btn.active {
+  color: #facc15;
+  background: rgba(234, 179, 8, 0.14);
+  box-shadow: inset 0 -2px 0 #facc15;
+}
+
+.sc-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sc-search-input {
+  flex: 1;
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(201,165,90,0.25);
+  background: rgba(12,11,9,0.85);
+  color: #f1f5f9;
+  font: 11.5px/1 -apple-system, sans-serif;
+  outline: none;
+}
+
+.sc-items-count {
+  font-size: 10px;
+  color: #a29c8e;
+  white-space: nowrap;
+}
+
+.sc-grid-container {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 0;
+}
+
+.sc-grid-inner {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 36px);
+  gap: 5px;
+  justify-content: center;
+  align-content: start;
+}
+
+.sc-item-cell {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  border: 1px solid rgba(201,165,90,0.22);
+  background: rgba(12,11,9,0.85);
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.sc-item-cell.empty {
+  background: rgba(14,12,10,0.45);
+  border: 1px solid rgba(201,165,90,0.12);
+  cursor: default;
+}
+
+.sc-item-cell img {
+  width: 32px;
+  height: 32px;
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.sc-enchant {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  font: bold 9px/1 -apple-system, sans-serif;
+  color: #e3c47e;
+  text-shadow: 0 0 3px #000;
+}
+
+.sc-count {
+  position: absolute;
+  bottom: 1px;
+  right: 2px;
+  font: bold 9px/1 monospace;
+  color: #ffffff;
+  text-shadow: 0 0 3px #000;
+}
+
+.sc-bag-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(201,165,90,0.18);
+}
+
+.sc-economy {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 600 11.5px/1 -apple-system, sans-serif;
+  color: #facc15;
+}
+
+.sc-weight-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sc-weight-bar {
+  position: relative;
+  flex: 1;
+  height: 10px;
+  border-radius: 3px;
+  background: rgba(12,11,9,0.85);
+  border: 1px solid rgba(201,165,90,0.25);
+  overflow: hidden;
+}
+
+.sc-weight-fill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  background: linear-gradient(90deg, #10b981, #c9a55a);
+  transition: width 0.2s;
+}
+
+.sc-weight-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: bold 7.5px/1 -apple-system, sans-serif;
+  color: #ffffff;
+  text-shadow: 0 0 2px #000;
+}
+
+.sc-trash-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  border: 1px solid rgba(239, 68, 68, 0.40);
+  background: rgba(30, 20, 20, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+/* --- Quadrante 3 (Direita ~27%): Palco transparente para a Roda Oficial de Ações do jogo --- */
+.showcase-col-shortcuts {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: transparent !important;
+  padding: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sc-shortcuts-header {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  z-index: var(--z-inventory-sheet-head);
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+}
+
+.sc-shortcuts-title {
+  display: none;
+}
+
+.sc-page-flipper {
+  display: none;
+}
+
+.sc-close-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.2px solid rgba(248, 113, 113, 0.50);
+  background: rgba(30, 20, 20, 0.90);
+  color: #f87171;
+  font: bold 14px/1 -apple-system, sans-serif;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+
+.sc-shortcuts-hint {
+  display: none;
+}
+
+.sc-shortcuts-grid {
+  display: none;
+}
+
+/* Quando o inventário mobile estiver ativo, o joystick esquerdo esconde,
+   mas a RODA DE COMBATE (direita) PERMANECE VISÍVEL para receber drop de itens! */
+html.mobile-inventory-open #mobile-combat-wheel-canvas,
+body.mobile-inventory-open #mobile-combat-wheel-canvas,
+html.mobile-inventory-open .touch-mobile-actions,
+body.mobile-inventory-open .touch-mobile-actions {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: var(--z-inventory-wheel) !important;
+}
+
+/* Janelas de ação (Ações / Pet) acima da roda de combate (z 10002/10025) e do
+   gamepad (9999) no mobile: sem isso o toque cai na roda quando se sobrepõem. */
+body.mobile-mode #l2-actionwnd,
+body.mobile-mode #l2-petwnd {
+  z-index: var(--z-over-fullscreen) !important;
+}
+
+/* Card Flutuante de Detalhes do Item no Mobile (1 Toque) */
+.sc-item-detail-popup {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 48px;
+  z-index: var(--z-item-detail);
+  background: rgba(12,11,9,0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.2px solid rgba(201,165,90,0.45);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
+  padding: 10px 12px;
+  flex-direction: column;
+  gap: 8px;
+  animation: popupSlideUp 0.16s ease-out;
+}
+
+@keyframes popupSlideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.sc-popup-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sc-popup-header img {
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  border: 1px solid rgba(234, 179, 8, 0.6);
+}
+
+.sc-popup-title-box {
+  flex: 1;
+}
+
+.sc-popup-name {
+  font: bold 12px/1.2 -apple-system, sans-serif;
+  color: #f1f5f9;
+}
+
+.sc-popup-type {
+  font: 600 9px/1 -apple-system, sans-serif;
+  color: #e3c47e;
+  margin-top: 2px;
+}
+
+.sc-popup-close {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  background: rgba(30, 20, 20, 0.8);
+  color: #f87171;
+  font: bold 11px/1 sans-serif;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sc-popup-body {
+  font: 10.5px/1.4 -apple-system, sans-serif;
+  color: #ddd5c4;
+  max-height: 70px;
+  overflow-y: auto;
+}
+
+.sc-popup-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.sc-popup-action-btn {
+  padding: 6px 14px;
+  border-radius: 5px;
+  border: 1.2px solid rgba(201,165,90,0.6);
+  background: linear-gradient(180deg, rgba(201,165,90,0.35), rgba(2, 132, 199, 0.55));
+  color: #ffffff;
+  font: bold 11px/1 -apple-system, sans-serif;
+  cursor: pointer;
+}
+
+/* Inventário mobile em tela cheia: padrão de cores ouro (o mesmo da janela
+   Personagem), opaco — sem a transparência de repouso das janelas comuns. */
+#l2-inventorywnd.brpc-wnd.mobile-fullscreen-active {
+  opacity: 1 !important;
+  background: linear-gradient(180deg, rgb(40, 34, 25) 0, rgb(24, 21, 17) 120px, rgb(15, 13, 11) 100%) !important;
+  color: var(--ew-text);
+}
+#l2-inventorywnd.mobile-fullscreen-active > .ew-corner { display: none !important; }
+/* barra de título do inventário mobile ocupa a 1ª linha da grade */
+#l2-inventorywnd.mobile-fullscreen-active .mobile-inventory-showcase { grid-template-rows: auto minmax(0, 1fr); }
+#l2-inventorywnd .sc-head { grid-column: 1 / -1; padding-top: env(safe-area-inset-top); min-height: 36px; box-sizing: content-box; }

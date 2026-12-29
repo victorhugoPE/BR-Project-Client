@@ -1,0 +1,150 @@
+
+/* ==========================================================================
+   Atalhos da roda (mobile, WheelShortcutWnd): 16 slots + skills e ações
+   ========================================================================== */
+#l2-wheelsc.wsc-panel {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(600px, 94vw);
+  max-height: 92vh;
+  z-index: var(--z-wheel-editor);
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(20, 21, 24, 0.97), rgba(10, 11, 13, 0.97));
+  border: 1px solid rgba(201, 165, 90, 0.45);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9), 0 12px 40px rgba(0, 0, 0, 0.75);
+  color: #ece4d2;
+  font-family: -apple-system, "Segoe UI", sans-serif;
+  touch-action: pan-y;
+}
+#l2-wheelsc .wsc-head {
+  position: relative;
+  padding: 8px 44px;
+  text-align: center;
+  border-bottom: 1px solid rgba(201, 165, 90, 0.25);
+}
+#l2-wheelsc .wsc-title { font: 600 15px/1.2 Georgia, "Times New Roman", serif; letter-spacing: 0.12em; color: #e8cf8a; }
+#l2-wheelsc .wsc-close {
+  position: absolute; right: 8px; top: 5px; width: 28px; height: 28px;
+  border: 1px solid rgba(201, 165, 90, 0.55); background: rgba(10, 12, 15, 0.85);
+  color: #ece4d2; font-size: 17px; line-height: 1; cursor: pointer;
+}
+#l2-wheelsc .wsc-hint { flex: none; padding: 2px 14px 6px; font-size: 11px; color: #9d927b; border-bottom: 1px solid rgba(201, 165, 90, 0.2); }
+/* Janela em abas (dono, 2026-12-20): Atalhos | Rodas. A lista ocupa o resto
+   da altura e rola sozinha; a configuração das rodas fica na outra aba. */
+#l2-wheelsc .wsc-tabs { display: flex; gap: 4px; padding: 8px 14px 0; border-bottom: 1px solid rgba(201, 165, 90, 0.25); }
+#l2-wheelsc .wsc-tabs[hidden] { display: none; }
+#l2-wheelsc .wsc-tab {
+  position: relative; top: 1px; height: 30px; padding: 0 18px; cursor: pointer;
+  border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0;
+  background: transparent; color: #b9ae96;
+  font: 600 12px/1 Georgia, "Times New Roman", serif; letter-spacing: 0.12em; text-transform: uppercase;
+  -webkit-tap-highlight-color: transparent;
+}
+#l2-wheelsc .wsc-tab.is-on {
+  color: #f2d98f; border-color: rgba(201, 165, 90, 0.45);
+  background: linear-gradient(180deg, rgba(40, 34, 22, 0.9), rgba(16, 15, 13, 0.97));
+}
+#l2-wheelsc .wsc-pane { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+#l2-wheelsc .wsc-pane[hidden] { display: none; }
+#l2-wheelsc .wsc-pane-slots .wsc-scroll { flex: 1 1 auto; min-height: 0; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+#l2-wheelsc .wsc-pane-layout {
+  overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: 10px 14px 14px; gap: 10px;
+}
+#l2-wheelsc .wsc-sgroup { display: flex; align-items: center; gap: 10px; }
+#l2-wheelsc .wsc-sgroup + .wsc-sgroup { margin-top: 6px; }
+#l2-wheelsc .wsc-sgname {
+  width: 62px; flex: none; font: 600 10px/1.15 Georgia, "Times New Roman", serif;
+  letter-spacing: 0.08em; text-transform: uppercase; color: #c9a55a;
+}
+#l2-wheelsc .wsc-sgrid { flex: 1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+#l2-wheelsc .wsc-card {
+  border: 1px solid rgba(201, 165, 90, 0.28); border-radius: 8px; padding: 10px 12px 6px;
+  background: linear-gradient(180deg, rgba(30, 27, 21, 0.75), rgba(14, 14, 13, 0.75));
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.05);
+}
+#l2-wheelsc .wsc-card h4 {
+  margin: 0 0 8px; display: flex; align-items: baseline; gap: 10px;
+  font: 600 13px/1.2 Georgia, "Times New Roman", serif; letter-spacing: 0.08em; color: #f2d98f;
+}
+#l2-wheelsc .wsc-card h4 small { font: 400 11px/1.2 -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; color: #9d927b; }
+#l2-wheelsc .wsc-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+#l2-wheelsc .wsc-field { display: flex; align-items: center; gap: 10px; min-height: 34px; }
+#l2-wheelsc .wsc-flabel { width: 74px; flex: none; font-size: 12px; color: #b9ae96; }
+#l2-wheelsc .wsc-segs { display: inline-flex; border: 1px solid rgba(201, 165, 90, 0.45); border-radius: 15px; overflow: hidden; }
+#l2-wheelsc .wsc-seg {
+  height: 28px; padding: 0 12px; border: 0; cursor: pointer; background: rgba(10, 12, 15, 0.8);
+  color: #d9cfb8; font-size: 12px; white-space: nowrap; -webkit-tap-highlight-color: transparent;
+}
+#l2-wheelsc .wsc-seg + .wsc-seg { border-left: 1px solid rgba(201, 165, 90, 0.35); }
+#l2-wheelsc .wsc-seg.is-on { color: #1a1408; background: linear-gradient(180deg, #f2d98f, #b98f43); }
+#l2-wheelsc .wsc-range { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+#l2-wheelsc .wsc-range input { flex: 1; min-width: 80px; accent-color: #c9a55a; height: 28px; }
+#l2-wheelsc .wsc-range b { width: 38px; text-align: right; font-size: 12px; font-weight: 600; color: #f2d98f; }
+#l2-wheelsc .wsc-range-x > span { font-size: 10px; color: #8f856f; text-transform: uppercase; }
+#l2-wheelsc .wsc-foot { font-size: 11px; color: #8f856f; text-align: center; }
+#l2-wheelsc .wsc-slots {
+  flex: none;
+  padding: 10px 14px 6px;
+}
+#l2-wheelsc .wsc-slot {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: 40px;
+  justify-self: center;
+  width: 100%;
+  border-radius: 50%;
+  background: rgba(10, 12, 15, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+}
+#l2-wheelsc .wsc-slot img { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); border-radius: 50%; }
+#l2-wheelsc .wsc-slot.is-full { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.9), 0 0 0 1.5px rgba(201, 165, 90, 0.7); }
+#l2-wheelsc .wsc-slot.is-sel { box-shadow: 0 0 0 2px #f2d98f, 0 0 10px rgba(242, 217, 143, 0.6); }
+#l2-wheelsc .wsc-num {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  font-size: 12px; font-weight: 600; color: rgba(232, 222, 200, 0.4); pointer-events: none;
+}
+#l2-wheelsc .wsc-slot.is-full .wsc-num {
+  left: -3px; top: -3px; transform: none;
+  min-width: 15px; height: 15px; line-height: 15px; border-radius: 8px; text-align: center;
+  font-size: 9px; font-weight: 700; color: #f5f1e6; background: rgba(10, 12, 15, 0.92);
+  box-shadow: 0 0 0 1px rgba(232, 207, 138, 0.75);
+}
+#l2-wheelsc .wsc-del {
+  position: absolute; right: -4px; top: -4px; width: 17px; height: 17px; padding: 0;
+  border-radius: 50%; border: 1px solid rgba(201, 165, 90, 0.7); background: #2a1010;
+  color: #f0d0c0; font-size: 12px; line-height: 14px; cursor: pointer;
+}
+#l2-wheelsc .wsc-scroll { overflow-y: auto; padding: 4px 14px 14px; }
+#l2-wheelsc .wsc-sec {
+  margin: 12px 0 8px;
+  font: 600 12px/1 Georgia, "Times New Roman", serif;
+  letter-spacing: 0.14em; color: #c9a55a;
+  display: flex; align-items: center; gap: 8px;
+}
+#l2-wheelsc .wsc-sec::after { content: ''; flex: 1; height: 1px; background: rgba(201, 165, 90, 0.3); }
+#l2-wheelsc .wsc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px 4px; }
+#l2-wheelsc .wsc-item {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0;
+  background: none; border: 0; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+#l2-wheelsc .wsc-ico {
+  width: 42px; height: 42px; border-radius: 50%; overflow: hidden;
+  box-shadow: 0 0 0 1.5px rgba(201, 165, 90, 0.7), 0 2px 4px rgba(0, 0, 0, 0.8);
+  background: rgba(10, 12, 15, 0.72);
+}
+#l2-wheelsc .wsc-ico img { width: 100%; height: 100%; display: block; }
+#l2-wheelsc .wsc-ico { position: relative; }
+#l2-wheelsc .wsc-qty {
+  position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%); padding: 0 3px; border-radius: 6px;
+  font: 700 9px/12px -apple-system, "Segoe UI", sans-serif; font-style: normal;
+  color: #fff; background: rgba(0, 0, 0, 0.75); text-shadow: 0 0 2px #000;
+}
+#l2-wheelsc .wsc-item:active .wsc-ico { transform: scale(0.92); }
+#l2-wheelsc .wsc-lbl {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 11px; color: #e6dcc3; text-shadow: 0 1px 2px #000;
+}

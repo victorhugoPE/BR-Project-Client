@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>brpc-rs</title>
+  <link rel="icon" href="data:,">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+    /* O jogo fica por baixo; as janelas do cliente anterior entram acima. */
+    #tela { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; touch-action: none; }
+    #medidas, #aviso, #painel, #cortina { position: fixed; color: #fff; font: 12px/1.5 system-ui, sans-serif; }
+    #medidas { z-index: 3; left: 8px; top: 8px; margin: 0; padding: 4px 8px; background: #0008; pointer-events: none; white-space: pre; }
+    #aviso { z-index: 4; inset: 0; margin: auto; width: min(90vw, 420px); height: max-content; padding: 16px; background: #222; font-size: 15px; }
+    #painel { z-index: 3; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 8px; padding: 10px; background: #000a; }
+    #painel[hidden], #cortina[hidden] { display: none; }
+    #painel input { width: 130px; font-size: 16px; }
+    #cortina { z-index: 2; inset: 0; background: #0b0d12; display: grid; place-content: center; gap: 8px; text-align: center; }
+    #cortina progress { width: min(60vw, 320px); }
+  </style>
+</head>
+<body>
+  <canvas id="tela"></canvas>
+  <pre id="medidas">carregando...</pre>
+  <div id="cortina" hidden><div>Carregando o mundo...</div><progress id="progresso" max="1" value="0"></progress></div>
+  <!-- ===== LUGAR DA PONTE =====
+       Painel provisório de desenvolvimento. Com `ponte/` juntada, a página passa a ser a que
+       `ponte/montar.mjs` monta (as janelas do DADOS), carregando este mesmo motor:
+       node ponte/montar.mjs (com a opção motor-real apontando para saida/web)
+       Aí saem este painel, a cortina acima e `pagina.js`. -->
+  <form id="painel" hidden>
+    <input id="conta" autocomplete="username" placeholder="conta">
+    <input id="senha" type="password" autocomplete="current-password" placeholder="senha">
+    <button>Entrar</button>
+  </form>
+  <div id="aviso" role="alert" hidden></div>
+  <script type="module" src="./pagina.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+/* siege, clan hall and manor. Everything here hangs from .ar-castles or .ar-castles-* */
+.ar-castles .ew-body { display: flex; flex-direction: column; gap: 6px; min-height: 0; padding: 8px 10px 10px; overflow: hidden; }
+.ar-castles-top { display: flex; gap: 6px; }
+.ar-castles-top:empty { display: none; }
+.ar-castles-list { height: 150px; min-height: 0; overflow-y: auto; touch-action: pan-y; }
+.ar-castles-tall { height: 300px; flex-shrink: 1; }
+.ar-castles-empty { padding: 12px 4px; text-align: center; color: var(--ew-dim); }
+.ar-castles-clan,
+.ar-castles-item { display: flex; align-items: center; gap: 8px; padding: 5px 2px; border-bottom: 1px solid var(--ew-gold-line); }
+.ar-castles-grow { flex: 1; min-width: 0; }
+.ar-castles-name { color: var(--ew-text); font-weight: 600; }
+.ar-castles-sub { color: var(--ew-dim); font-size: 10.5px; }
+.ar-castles-icon { flex: none; width: 32px; height: 32px; border: 1px solid var(--ew-gold-line); }
+.ar-castles-icon img { display: block; width: 32px; height: 32px; }
+.ar-castles-form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 3px; }
+.ar-castles-field { display: flex; flex: none; align-items: center; gap: 4px; color: var(--ew-dim); font-size: 10.5px; }
+.ar-castles-input,
+.ar-castles-select {
+  height: 24px;
+  color: var(--ew-text);
+  background: rgba(12, 11, 9, 0.75);
+  border: 1px solid var(--ew-gold-line);
+  border-radius: 3px;
+  font: inherit;
+}
+.ar-castles-input { width: 74px; padding: 0 5px; text-align: right; user-select: text; }
+.ar-castles-select { max-width: 100%; margin-top: 2px; }
+.ar-castles-btn {
+  min-height: 24px;
+  padding: 0 10px;
+  color: var(--ew-gold-hi);
+  background: rgba(12, 11, 9, 0.75);
+  border: 1px solid var(--ew-gold-line);
+  border-radius: 3px;
+  font: inherit;
+  cursor: pointer;
+}
+.ar-castles-btn:disabled { opacity: 0.4; cursor: default; }
+.ar-castles-note { min-height: 15px; color: var(--ew-dim); }
+.ar-castles-note:empty { display: none; }
+.ar-castles-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.ar-castles-btn[hidden] { display: none; }
+body.mobile-mode .ar-castles-btn,
+body.mobile-mode .ar-castles-input,
+body.mobile-mode .ar-castles-select { min-height: 32px; }
+body.mobile-mode .ar-castles-list { height: 70px; }
+body.mobile-mode .ar-castles-tall { height: 190px; }

@@ -1,0 +1,144 @@
+
+/* NPC dialog (js/ui/npcdialog.js + js/ui/npchtml.js)
+   ---------------------------------------------------------------------------
+   There are no colours, sizes or fonts here. Every one of those comes from
+   assets/gamedata/npchtml.json (mined out of original client by
+   tools/ui/mine_npchtml.py) and is applied in JS, because the client decides
+   them: the text colour depends on whether the run is inside an <a>, the link
+   colour depends on whether the anchor carries its own, and the glyphs come
+   off the retail font sheet through Font.canvas — there is no TTF to fall
+   back on. What is left here is layout plumbing only.
+
+   The previous version of this block was the visual defect: a web font
+   (-apple-system), a #c9a959 title, a #7fb3ff link and a CSS-drawn button.
+   None of those three colours exists anywhere in the client. */
+.npc-dialog-body { font-size: 0; }         /* canvases only; kill text leading */
+.npc-dialog-content { word-break: break-word; }
+/* One word off the retail glyph sheet, and the sheet's own space advance. */
+.l2h-w { display: inline-block; vertical-align: top; }
+.l2h-w canvas { display: block; }
+/* An inter-word space is a real space CHARACTER (js/ui/npcdialog.js
+   _pushSpace) so the browser breaks at it, hangs it at the end of a line and
+   drops it at the start of the next — an inline-block spacer is an atomic box
+   and wraps like a word, which was the one-space indent on every wrapped line.
+   `.l2h-sp` survives only for the SURPLUS of a 2+ space run: the browser
+   collapses those and no client rule for them has been decoded, so the width
+   this port already drew is kept as an explicit box. */
+.l2h-sp { display: inline-block; vertical-align: top; }
+.npc-link { cursor: pointer; }
+/* Retail links are drawn with an underline argument in the same call as the
+   text (original client pushes 1 where the plain-text branch pushes 0
+   at. The rule is on the WORD SPAN rather than on the canvas
+   inside it, so that the bridge below has a box to anchor to; the span's only
+   content is that canvas, so it lands on the same pixel row it did before. */
+span.l2h-w.npc-link, span.l2h-sp.npc-link { border-bottom: 1px solid currentColor; }
+/* …and it does not stop at the spaces. The separator between two words of one
+   anchor is a space CHARACTER with no box of its own, so the segment of rule
+   that belongs to it is painted here, out of the flow: `data-sp` is set by
+   _pushSpace on the word to the left of such a space, `left:100%` puts the
+   segment in the gap, and `top:100%` is the bottom of the content box — the
+   same row the border-bottom above occupies. It takes part in no layout, so
+   the space stays a space. */
+span.l2h-w.npc-link { position: relative; }
+span.l2h-w.npc-link[data-sp]::after {
+  content: ''; position: absolute; left: 100%; top: 100%;
+  width: var(--l2h-space, 0px); height: 1px; background: currentColor;
+}
+/* The underline's colour is NOT the run's text colour. The link branch pushes
+   the same 0xff6699ff twice — once as the per-run text colour (used only when
+   the anchor carries none of its own) and once unconditionally as the draw's
+   colour argument (original client and. So a
+   <font color="98BFBF"> inside an <a> gets teal glyphs on a #6699FF rule,
+   which is what retail shows. The literal below is that same mined value; it
+   is the only colour in this file and it is the client's. */
+.npc-link { color: #6699FF; }
+.npc-btn { user-select: none; }
+.npc-btn-label {
+  position: absolute; left: 0; right: 0; top: 50%;
+  transform: translateY(-50%); text-align: center; pointer-events: none;
+}
+.npc-btn-label canvas { display: inline-block; vertical-align: middle; }
+.npc-btn[data-disabled] { cursor: default; }
+.npc-btn--sek {
+  box-sizing: border-box; border: 1px solid rgba(201, 165, 90, 0.4); border-radius: 2px;
+  background: linear-gradient(180deg, rgba(74, 60, 36, 0.75), rgba(30, 25, 17, 0.9));
+}
+.npc-btn--sek:hover { border-color: #e3c47e; background: linear-gradient(180deg, rgba(104, 84, 48, 0.85), rgba(44, 36, 23, 0.95)); }
+.npc-table { font-size: 0; }
+/* <center> centres tables too, which text-align alone does not. */
+.npc-center > .npc-table, .npc-center td > .npc-table { margin-left: auto; margin-right: auto; }
+.npc-table td { vertical-align: top; }
+.npc-html-img { background-repeat: no-repeat; }
+/* The frame draws its own retail scrollbar (npcdialog.js _buildScrollbar), so
+   the native one must not also appear inside the scroller. */
+.npc-html-scroll { scrollbar-width: none !important; } /* a hidden 11px gutter pushed the page off centre */
+.npc-html-scroll::-webkit-scrollbar { width: 0; height: 0; }
+.npc-sb-btn { background-repeat: no-repeat; }
+.npc-sb-thumb { cursor: pointer; }
+/* <edit> and <multiedit> now draw the client's OWN art, painted from JS
+   (npcdialog.js _element / _paintMultiEdit) out of textures this repo stages
+   from the client's packages:
+     <edit> L2UI.EtcWnd.Edit_Back NCHtmlEdit's ctor,
+     <multiedit>  l2ui_ch3.multiedit.M_inputbox01..09
+                                                 NCHtmlMultiEdit vt slot 0x98
+   This block used to read `background:#000; border:1px solid #555` under a
+   comment saying the sprites were "NOT staged yet" and naming
+   L2UI_CH3.Etc.inputbox1..3 as the art. Those textures exist but belong to a
+   different control (ctor. Neither the background nor the border
+   is set here any more — the art carries both.
+
+   What is STILL authored, and cannot not be: the typeface. An <edit> is
+   editable, so its glyphs cannot come off the retail bitmap sheet the rest of
+   this window draws with; it needs a real caret and a real text run. The
+   COLOUR is set from JS out of npchtml.json colors.text, so it is not here.
+
+   <combobox> keeps a plain box: NCHtmlComboBox's ctor installs no
+   texture of its own — it delegates to its base class, and that class's art
+   was not decoded. A documented gap, not a guess. */
+.npc-edit {
+  font: 11px monospace; background-color: transparent;
+  border: 0; vertical-align: top;
+}
+/* Edit_Back alone vanishes on the dark gold window: outline the field. */
+input.npc-edit { outline: 1px solid rgba(201, 165, 90, 0.45); outline-offset: -1px; background-color: rgba(0, 0, 0, 0.35); }
+select.npc-edit { background: #000; color: #DCDCDC; border: 1px solid #555; }
+
+/* ==========================================================================
+   Diálogos HTM de NPCs no Mobile (.wow-interaction-panel)
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  body.mobile-mode #l2-npcdialog {
+    left: max(8px, env(safe-area-inset-left)) !important;
+    right: max(8px, env(safe-area-inset-right)) !important;
+    top: max(48px, calc(env(safe-area-inset-top) + 40px)) !important;
+    width: auto !important;
+    max-width: min(440px, calc(100vw - 20px)) !important;
+    margin: 0 auto !important;
+    max-height: calc(100dvh - 68px) !important;
+    transform: none !important;
+    z-index: var(--z-mobile-window) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85), 0 0 1px rgba(56, 189, 248, 0.5) !important;
+  }
+
+  #l2-npcdialog .npc-html-frame {
+    max-height: calc(100dvh - 120px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 8px 12px 14px 12px !important;
+  }
+
+  #l2-npcdialog a[data-bypass],
+  #l2-npcdialog button[data-bypass],
+  #l2-npcdialog .npc-bypass-button {
+    display: inline-flex !important;
+    align-items: center !important;
+    min-height: 38px !important;
+    padding: 6px 12px !important;
+    margin: 4px 0 !important;
+    touch-action: manipulation !important;
+    font-size: 13.5px !important;
+    border-radius: 4px !important;
+  }
+}

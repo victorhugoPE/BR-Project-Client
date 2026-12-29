@@ -1,0 +1,79 @@
+/* pet and summon: body, status, inventory, orders and party buffs. Everything here hangs from .ar-pets or .ar-pets-* */
+
+/* ---- HUD ---- */
+.ar-pets-hud {
+  position: fixed; left: 8px; top: 150px; width: 176px; display: none;
+  flex-direction: column; gap: 3px; padding: 4px 5px 5px; box-sizing: border-box;
+  background: rgba(14, 12, 10, 0.78); border: 1px solid rgba(201, 165, 90, 0.45); border-radius: 6px;
+  color: #e8dcc0; font: 11px -apple-system, "Segoe UI", sans-serif; user-select: none;
+  pointer-events: auto; z-index: var(--z-hud-bar);
+}
+.ar-pets-hud.ar-pets-on { display: flex; }
+.ar-pets-hud [hidden], .ar-pets-wnd [hidden] { display: none; }
+.ar-pets-head { display: flex; align-items: center; gap: 4px; cursor: move; }
+.ar-pets-name { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 700; }
+.ar-pets-level { color: #e3c47e; font-size: 10px; }
+.ar-pets-open {
+  width: 22px; height: 18px; padding: 0; cursor: pointer; color: #e3c47e;
+  background: rgba(40, 34, 26, 0.8); border: 1px solid rgba(201, 165, 90, 0.4); border-radius: 3px;
+}
+.ar-pets-bars { display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
+.ar-pets-hud .ew-bar { height: 13px; }
+.ar-pets-hud .ew-bar-txt { font-size: 9px; line-height: 11px; }
+.ar-pets-buffs { display: flex; flex-wrap: wrap; gap: 1px; }
+.ar-pets-buff { width: 17px; height: 17px; border-radius: 2px; }
+.ar-pets-orders { display: flex; gap: 3px; }
+.ar-pets-order, .ar-pets-btn {
+  cursor: pointer; color: #e8dcc0; background: rgba(40, 34, 26, 0.85);
+  border: 1px solid rgba(201, 165, 90, 0.45); border-radius: 4px; font: 11px -apple-system, "Segoe UI", sans-serif;
+}
+.ar-pets-order { flex: 1; padding: 3px 0; font-size: 10px; }
+.ar-pets-btn { padding: 5px 12px; }
+body.mobile-mode .ar-pets-hud { top: 118px; width: 168px; gap: 2px; }
+body.mobile-mode .ar-pets-hud .ar-pets-order { min-height: 30px; }
+body.mobile-mode .ar-pets-hud .ar-pets-open { width: 34px; height: 24px; }
+
+/* ---- window ---- */
+.ar-pets-wnd .ew-body { padding: 6px 8px 8px; }
+.ar-pets-main { display: flex; flex-direction: column; gap: 6px; }
+.ar-pets-wnd .ew-panel { display: flex; flex-direction: column; gap: 6px; }
+.ar-pets-empty { grid-column: 1 / -1; padding: 16px 0; text-align: center; opacity: 0.7; font-size: 11px; }
+.ar-pets-rename, .ar-pets-row { display: flex; gap: 6px; align-items: center; }
+.ar-pets-input {
+  flex: 1; min-width: 0; padding: 4px 8px; color: #fff; font-size: 12px;
+  background: rgba(12, 11, 9, 0.85); border: 1px solid rgba(201, 165, 90, 0.35); border-radius: 4px;
+}
+.ar-pets-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; max-height: 190px; overflow-y: auto; }
+.ar-pets-action {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 1px; cursor: pointer;
+  color: #e8dcc0; font-size: 9px; line-height: 1.15; background: rgba(40, 34, 26, 0.5);
+  border: 1px solid rgba(201, 165, 90, 0.35); border-radius: 4px;
+}
+.ar-pets-action img { width: 30px; height: 30px; }
+.ar-pets-grid {
+  display: grid; grid-template-columns: repeat(6, 36px); grid-auto-rows: 36px; gap: 4px;
+  justify-content: center; align-content: start; height: 116px; overflow-y: auto;
+}
+.ar-pets-grid--give { background: rgba(201, 165, 90, 0.08); }
+.ar-pets-cell {
+  position: relative; width: 36px; height: 36px; padding: 1px; cursor: pointer;
+  background: rgba(40, 34, 26, 0.4); border: 1px solid rgba(201, 165, 90, 0.3); border-radius: 3px;
+}
+.ar-pets-cell.is-on { border-color: #e3c47e; box-shadow: 0 0 6px rgba(227, 196, 126, 0.7); }
+.ar-pets-cell img { width: 32px; height: 32px; display: block; }
+.ar-pets-count, .ar-pets-enchant, .ar-pets-equipped {
+  position: absolute; color: #fff; font-size: 9px; text-shadow: 0 1px 2px #000; pointer-events: none;
+}
+.ar-pets-count { right: 2px; bottom: 1px; }
+.ar-pets-enchant { left: 2px; top: 1px; }
+.ar-pets-equipped { right: 2px; top: 1px; color: #e3c47e; font-weight: 700; }
+.ar-pets-detail { display: flex; flex-direction: column; gap: 4px; min-height: 48px; }
+.ar-pets-item { font-size: 11px; color: #e3c47e; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ar-pets-amount { max-width: 80px; }
+
+/* ---- party members' effects (partywnd.js) ---- */
+.ar-pets-party {
+  position: absolute; left: 100%; top: 14px; margin-left: 3px; width: 112px;
+  display: flex; flex-wrap: wrap; gap: 1px; pointer-events: none;
+}
+.ar-pets-party img { width: 13px; height: 13px; }

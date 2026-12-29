@@ -1,0 +1,19 @@
+/* earthquake, cinematic cameras, sunrise, triggers and drawn figures. Everything here hangs from .ar-world-fx or .ar-world-fx-* */
+
+/* cinematic scene: the layer sits above the canvas; widescreen adds bars, blocks taps and hides the interface */
+.ar-world-fx-bars { position: fixed; inset: 0; pointer-events: none; z-index: var(--z-over-fullscreen); }
+.ar-world-fx-bars--wide { pointer-events: auto; touch-action: none; }
+.ar-world-fx-bars > i { display: none; position: absolute; left: 0; right: 0; height: 11%; background: #000; }
+.ar-world-fx-bars--wide > i { display: block; }
+.ar-world-fx-bars > i:first-child { top: 0; }
+.ar-world-fx-bars > i + i { bottom: 0; }
+.ar-world-fx-skip { position: absolute; top: 16%; left: 50%; transform: translateX(-50%); min-height: 36px; padding: 6px 14px;
+  pointer-events: auto; cursor: pointer; font: 12.5px/1.2 system-ui, sans-serif; color: #e8dcc0;
+  background: rgba(20, 17, 13, 0.6); border: 1px solid rgba(201, 165, 90, 0.5); border-radius: 4px; }
+.ar-world-fx-bars--wide > .ar-world-fx-skip { top: auto; left: auto; transform: none; right: max(12px, env(safe-area-inset-right)); bottom: 2%; }
+/* opacity too: the joystick sets its own visibility back */
+.ar-world-fx-cinema > :not(#view):not(#loading):not(.ar-world-fx-bars) { visibility: hidden; opacity: 0; }
+
+.ar-world-fx-seal .ew-body { display: grid; justify-items: center; gap: 8px; padding: 14px 16px 16px; text-align: center; }
+.ar-world-fx-seal-icon { width: 64px; height: 64px; image-rendering: pixelated; }
+.ar-world-fx-seal-name { margin: 0; }

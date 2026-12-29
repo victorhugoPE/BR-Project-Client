@@ -1,0 +1,91 @@
+
+/* M3: combat UI ----------------------------------------------------------*/
+
+.bar { position: relative; height: 8px; border-radius: 4px; background: #1a1e28; overflow: hidden; }
+.bar > div { height: 100%; width: 100%; border-radius: 4px; transition: width .25s; }
+
+/* #self-status retired in Phase C.1 — the player status window is now the
+   retail StatusWnd, built by js/ui/statuswnd.js from Interface.xdat
+   geometry and the client's own ps_*bar art. */
+
+#overlays, #damage-floats { position: fixed; inset: 0; z-index: var(--z-world-overlays); pointer-events: none; }
+
+.hp-bar {
+  position: absolute; top: 0; left: 0; width: 50px; height: 5px;
+  border-radius: 3px; background: rgba(10,12,17,.75); border: 1px solid #222;
+  display: none;
+}
+.hp-bar-fill { height: 100%; background: #d04040; border-radius: 2px; }
+/* A barra sobre o nome não é mais criada (combat.js, pedido do dono 2026-12-16):
+   o HP do alvo fica só na janela de target, desktop e mobile. */
+.hp-bar { display: none !important; }
+
+/* Números de dano: cores e movimento da Silent Dark (interface.u, DamageLiteAni, opção "Classic").
+   O que causamos sobe 175 px/s, o que recebemos cai 100 px/s, e tudo some em 1,1 s; o limite em vh
+   guarda a mesma proporção no celular deitado. EXP e SP não existem lá: cores medidas no print do
+   dono, mesmo movimento (2026-12-22). combat.js posiciona .dmg-float; só o filho é animado. */
+.dmg-float { position: absolute; top: 0; left: 0; white-space: nowrap; }
+.dmg-float > div {
+  font: 400 18.67px 'Lineage2', Tahoma, sans-serif; color: #f2f2f2; text-align: center;
+  text-shadow: 0 1px 3px #000, 0 0 6px rgba(0,0,0,.6);
+  animation: dmg-rise 1.1s linear forwards;
+}
+.dmg-float:is(.crit, .mcrit) > div { color: #ffe800; font-size: 24px; }
+.dmg-float:is(.recv, .rcrit) > div { color: #ff5050; animation-name: dmg-fall; }
+.dmg-float.rcrit > div { font-size: 24px; }
+.dmg-float:is(.miss, .resist, .block) > div { color: #ff5050; }
+.dmg-float.exp > div { color: #cfb8f6; }
+.dmg-float.sp > div { color: #a1ded9; }
+.dmg-float-label { display: block; font-size: 10px; letter-spacing: .08em; line-height: 1; }
+@keyframes dmg-rise {
+  from { transform: translate(-50%, 0); opacity: 1; }
+  to { transform: translate(-50%, max(-192px, -25vh)); opacity: 0; }
+}
+@keyframes dmg-fall {
+  from { transform: translate(-50%, 0); opacity: 1; }
+  to { transform: translate(-50%, min(110px, 14vh)); opacity: 0; }
+}
+
+#death-overlay {
+  position: fixed; inset: 0; z-index: var(--z-death-screen); display: none;
+  align-items: center; justify-content: center;
+  background: rgba(6,7,10,.55);
+}
+#death-overlay.visible { display: flex; }
+.death-box {
+  padding: 26px 44px; border-radius: 10px; text-align: center;
+  background: rgba(12,14,20,.92); border: 1px solid #4a2a2a;
+  font: 14px -apple-system, "Segoe UI", sans-serif; color: #e6eaf2;
+}
+.death-title { font-size: 20px; color: #e05656; margin-bottom: 16px; font-weight: 600; }
+#respawn-btn {
+  padding: 7px 26px; border-radius: 6px; border: 1px solid #c9a959;
+  background: #241f14; color: #c9a959; font: inherit; cursor: pointer;
+}
+#respawn-btn:hover { background: #322a18; }
+
+/* M4: casting bar + inventory + loot (bars moved to ShortcutWnd) */
+
+#cast-bar {
+  position: fixed; bottom: 114px; left: 50%; transform: translateX(-50%);
+  z-index: var(--z-hud-bar); display: none; align-items: center; gap: 8px;
+  font: 11px -apple-system, sans-serif; color: #cfd4de; pointer-events: none;
+}
+#cast-bar.visible { display: flex; }
+#cast-icon {
+  width: 24px; height: 24px; flex-shrink: 0;
+  background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.15); border-radius: 2px;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+#cast-icon img { width: 100%; height: 100%; object-fit: contain; }
+#cast-icon.fallback::before { content: '?'; color: #8a8e98; }
+#cast-bar .bar.cast { width: 160px; height: 7px; }
+#cast-fill { background: linear-gradient(#7fb3ff, #3a6fc9); width: 0; }
+#cast-level {
+  font-size: 10px; color: #a0a4ae; margin-left: 2px;
+}
+
+#loot-toasts {
+  position: fixed; right: 14px; bottom: 14px; z-index: var(--z-toasts);
+  display: flex; flex-direction: column; gap: 4px; pointer-events: none;
+}

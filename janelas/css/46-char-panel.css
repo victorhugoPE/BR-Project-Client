@@ -1,0 +1,341 @@
+
+/* ==========================================================================
+   Janela "Personagem" do mobile (js/ui/charpanelwnd.js) — proposta aprovada
+   pelo dono (doc/specs/janela-personagem-mobile/). Tela cheia como a de
+   Configurações; coluna de abas à esquerda; página à direita. Enquanto aberta,
+   o HUD e as demais janelas ficam ocultos.
+   ========================================================================== */
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore).cp-wnd {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw;
+  height: 100dvh;
+  z-index: var(--z-mobile-fullscreen) !important;
+  flex-direction: column;
+  opacity: 1 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: linear-gradient(180deg, rgb(40, 34, 25) 0, rgb(24, 21, 17) 120px, rgb(15, 13, 11) 100%) !important;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  color: var(--ew-text);
+  font: 400 12px/1.35 -apple-system, "Segoe UI", Inter, sans-serif;
+  user-select: none;
+  touch-action: pan-y;
+}
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) > .ew-corner { display: none; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-head, #l2-inventorywnd .sc-head {
+  flex: 0 0 36px; position: relative; display: flex; align-items: center; justify-content: center;
+  border-bottom: 1px solid var(--ew-gold-line);
+}
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-title, #l2-inventorywnd .sc-title {
+  font: 600 14px/1 var(--ew-serif); font-variant: small-caps; letter-spacing: 0.16em;
+  color: var(--ew-gold-hi); text-shadow: 0 1px 2px #000;
+}
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-title::before, :is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-title::after,
+#l2-inventorywnd .sc-title::before, #l2-inventorywnd .sc-title::after {
+  content: '◆'; font-size: 9px; vertical-align: 2px; color: var(--ew-gold); margin: 0 9px;
+}
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-close {
+  position: absolute; right: 8px; top: 5px; width: 34px; height: 26px; padding: 0;
+  border: 1px solid rgba(201, 165, 90, 0.45); background: rgba(10, 9, 7, 0.7);
+  color: var(--ew-text); font-size: 14px; border-radius: 2px; cursor: pointer;
+}
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-main { flex: 1; display: flex; min-height: 0; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-side {
+  flex: 0 0 176px; display: flex; flex-direction: column; overflow-y: auto;
+  border-right: 1px solid var(--ew-gold-line); background: rgba(0, 0, 0, 0.22);
+}
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-me { display: flex; gap: 10px; align-items: center; padding: 10px 12px 9px; border-bottom: 1px solid var(--ew-gold-line); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-me-txt { min-width: 0; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-me-txt b { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-me-txt span { color: var(--ew-dim); font-size: 11px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-lvl {
+  flex: none; width: 28px; height: 28px; margin: 0 4px; transform: rotate(45deg);
+  border: 1px solid var(--ew-gold); background: #120f0b; display: grid; place-items: center;
+}
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-lvl i { transform: rotate(-45deg); font: 600 12px var(--ew-serif); font-style: normal; color: var(--ew-gold-hi); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-cat {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 12px; text-align: left;
+  background: none; border: 0; border-left: 2px solid transparent;
+  color: var(--ew-dim); font: inherit; font-size: 13.5px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-cat svg { width: 30px; height: 30px; flex: none; filter: drop-shadow(0 1px 2px #000); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-cat.is-on { color: var(--ew-text); background: rgba(201, 165, 90, 0.09); border-left-color: var(--ew-gold); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-badge { margin-left: auto; color: var(--ew-gold); font-size: 10.5px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-page { flex: 1; min-width: 0; position: relative; overflow-y: auto; padding: 10px 16px 14px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-page::-webkit-scrollbar { width: 3px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-page::-webkit-scrollbar-thumb { background: rgba(201, 165, 90, 0.45); border-radius: 2px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-pg { height: 100%; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-pg[hidden] { display: none; }
+
+/* ---- cartões (padrão das páginas da janela Personagem) ---- */
+.ew-grid--1 { grid-template-columns: minmax(0, 1fr); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-card {
+  background: linear-gradient(180deg, rgba(201, 165, 90, 0.05), rgba(0, 0, 0, 0.22));
+  border: 1px solid var(--ew-gold-line);
+  border-radius: 3px;
+  padding: 8px 10px 9px;
+  min-width: 0;
+}
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-card-h {
+  display: flex; align-items: center; gap: 7px; margin: 0 0 7px;
+  font: 600 11.5px/1 var(--ew-serif); font-variant: small-caps; letter-spacing: 0.13em; color: var(--ew-gold);
+}
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-card-h::before { content: '◆'; font-size: 8px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-card-h::after { content: ''; flex: 1; height: 1px; background: var(--ew-gold-line); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ew-row { font-size: 12px; padding: 1px 0; }
+
+/* ---- Status: herói | vitais + atributos | combate + social ---- */
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-pro { display: grid; grid-template-columns: 168px minmax(0, 1fr) minmax(0, 1fr); gap: 9px; align-items: start; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-pro .cp-card { padding: 7px 9px 8px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-pro .ds-stack { gap: 8px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-stack { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 10px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-hero .ds-portrait {
+  width: 54px; height: 68px; margin-bottom: 6px; overflow: hidden;   /* era 76x96 (dono: muito grande) */
+  border: 1px solid var(--ew-gold); background: radial-gradient(circle at 50% 40%, #2a2620, #0d0c0a 75%);
+  box-shadow: inset 0 0 0 2px #0b0a08, 0 0 0 1px rgba(0, 0, 0, 0.7), 0 4px 12px rgba(0, 0, 0, 0.5);
+  display: flex; align-items: center; justify-content: center;
+}
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-hero .ds-portrait svg { width: 44px; height: 44px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-hero .ds-name { font-size: 16px; font-weight: 700; color: var(--ew-text); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-hero .ds-cls { color: var(--ew-dim); font-size: 12px; margin-top: 1px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-lvrow { display: flex; align-items: center; gap: 8px; margin: 9px 0 7px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-lvbadge {
+  width: 26px; height: 26px; transform: rotate(45deg); border: 1px solid var(--ew-gold);
+  background: #120f0b; display: grid; place-items: center;
+}
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-lvbadge i { transform: rotate(-45deg); font: 600 12px var(--ew-serif); font-style: normal; color: var(--ew-gold-hi); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-facts { width: 100%; border-top: 1px solid var(--ew-gold-line); padding-top: 6px; text-align: left; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-vbars { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 6px 8px; align-items: center; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-vbars .ew-lbl { font-size: 11.5px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-vbars .ds-bag { width: 15px; height: 15px; justify-self: center; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-vbars .ew-bar { height: 16px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-vbars .ew-bar-txt { font-size: 10.5px; line-height: 14px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-vfoot { margin-top: 7px; gap: 0 12px; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.25fr); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-tile {
+  display: flex; flex-direction: column; align-items: center; padding: 5px 0 4px;
+  background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(201, 165, 90, 0.14); border-radius: 2px;
+}
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-tile span { color: var(--ew-dim); font-size: 10.5px; letter-spacing: 0.06em; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-tile b { font-size: 16px; font-variant-numeric: tabular-nums; color: var(--ew-text); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-cb .ew-row { padding: 1px 0; border-bottom: 1px solid rgba(201, 165, 90, 0.07); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .ds-portrait.has-face { padding: 0; }
+.ds-view .ds-portrait .cp-face { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+/* ---- botões, selos e estado vazio ---- */
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-btn {
+  min-height: 34px; padding: 6px 14px; width: 100%;
+  border: 1px solid rgba(201, 165, 90, 0.42); background: rgba(10, 9, 7, 0.65); color: var(--ew-text);
+  font: inherit; font-size: 12.5px; cursor: pointer; text-align: center;
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+}
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-btn.is-pri { border-color: var(--ew-gold-hi); color: var(--ew-gold-hi); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-btn.is-dan { border-color: rgba(220, 90, 70, 0.6); color: #ffb3a6; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-btn:disabled { opacity: 0.38; cursor: default; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-btn:active:not(:disabled) { background: rgba(201, 165, 90, 0.18); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-chip { display: inline-flex; gap: 6px; padding: 3px 8px; border: 1px solid var(--ew-gold-line); background: rgba(0, 0, 0, 0.25); border-radius: 2px; font-size: 11.5px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-chip span { color: var(--ew-dim); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-chip b { font-weight: 600; color: var(--ew-text); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-empty { height: 100%; min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-empty-ico svg { width: 56px; height: 56px; opacity: 0.85; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-empty b { font: 600 14px var(--ew-serif); font-variant: small-caps; letter-spacing: 0.1em; color: var(--ew-gold-hi); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-empty span { color: var(--ew-dim); max-width: 340px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-dim { color: var(--ew-dim); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-pad { padding: 8px 4px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-hint { color: var(--ew-dim); font-size: 11px; line-height: 1.35; }
+
+/* ---- Clã ---- */
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-clan { display: flex; flex-direction: column; gap: 10px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-clan-head { display: flex; gap: 12px; align-items: center; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-crest { flex: none; width: 52px; height: 52px; border: 1px solid var(--ew-gold); background: #120f0b; display: grid; place-items: center; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-crest svg { width: 42px; height: 42px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-clan-name { font-size: 17px; color: var(--ew-text); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-clan-body { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 10px; align-items: start; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-actions { display: flex; flex-direction: column; gap: 8px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-table { display: flex; flex-direction: column; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-tr { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) 46px 52px; gap: 8px; align-items: center; padding: 5px 6px; border-bottom: 1px solid rgba(201, 165, 90, 0.08); font-size: 12px; cursor: pointer; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-th { color: var(--ew-gold); font-weight: 600; cursor: default; border-bottom-color: var(--ew-gold-line); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-tr.is-sel { background: rgba(201, 165, 90, 0.14); box-shadow: inset 2px 0 var(--ew-gold); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-tr.is-self .cp-td-name { color: var(--ew-gold-hi); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-td-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; background: #5a5244; vertical-align: 1px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-dot.on { background: #4ade80; box-shadow: 0 0 4px rgba(74, 222, 128, 0.6); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-role { color: var(--ew-gold-hi); font-size: 11px; }
+
+/* ---- Quest (inspirado no "Diário de Missões" de referência do dono) ---- */
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-pg:has(.cp-quest) { margin: -10px -16px -14px; height: calc(100% + 24px); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-quest { display: flex; flex-direction: column; height: 100%; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qtop { flex: none; display: flex; gap: 22px; padding: 9px 16px 0; border-bottom: 1px solid var(--ew-gold-line); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qtab { position: relative; padding: 0 2px 8px; color: var(--ew-dim); font-size: 13px; font-weight: 600; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qtab b { margin-left: 8px; color: var(--ew-gold-hi); font-weight: 600; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qtab.is-on { color: var(--ew-text); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qtab.is-on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, transparent, var(--ew-gold-hi), transparent); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qbody { flex: 1; min-height: 0; display: grid; grid-template-columns: 232px minmax(0, 1fr); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qlist { overflow-y: auto; padding: 8px 8px 8px 12px; border-right: 1px solid var(--ew-gold-line); display: flex; flex-direction: column; gap: 5px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-q {
+  display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 9px; text-align: left;
+  background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(201, 165, 90, 0.10); border-left: 2px solid transparent;
+  color: var(--ew-text); font: inherit; cursor: pointer;
+}
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-q.is-sel { background: linear-gradient(90deg, rgba(201, 165, 90, 0.18), rgba(201, 165, 90, 0.05)); border-left-color: var(--ew-gold-hi); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-q-ico svg, :is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qhead-ico svg { display: block; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-q-ico { flex: none; width: 24px; height: 24px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-q-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-q-txt b { font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-q-txt > span { color: var(--ew-dim); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-q-mark { color: var(--ew-gold-hi); font-size: 10px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-q-bar { display: block; height: 3px; margin-top: 3px; background: rgba(255, 255, 255, 0.08); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-q-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #b38d4a, #e3c47e); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qdet {
+  overflow-y: auto; padding: 12px 16px 14px;
+  background: radial-gradient(ellipse at 30% 0, rgba(120, 50, 30, 0.22), transparent 60%);
+}
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qhead { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 4px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qhead-ico { flex: none; width: 34px; height: 34px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qhead-txt { flex: 1; min-width: 0; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qtitle { font: 600 17px/1.15 var(--ew-serif); font-variant: small-caps; letter-spacing: 0.06em; color: var(--ew-text); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qtags { margin-top: 3px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ew-dim); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qtag-hi { color: #e0805a; font-weight: 600; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qtag-sep { margin: 0 8px; font-size: 7px; vertical-align: 2px; color: var(--ew-dim); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qstate { flex: none; padding: 5px 10px; border: 1px solid rgba(236, 228, 209, 0.45); color: var(--ew-text); font-size: 12px; font-weight: 600; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qstate.done { border-color: rgba(159, 224, 160, 0.6); color: #9fe0a0; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qdet .cp-card-h { margin-top: 12px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qnow { margin: 0 0 4px; color: var(--ew-text); font-size: 13.5px; font-weight: 600; line-height: 1.4; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qgoal { display: flex; align-items: center; gap: 9px; padding: 3px 0; font-size: 12.5px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qgoal img { width: 26px; height: 26px; border: 1px solid rgba(201, 165, 90, 0.3); background: #0c0b09; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qgoal-mid { flex: 1; min-width: 0; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qgoal-mid .cp-q-bar { height: 3px; margin-top: 5px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qgoal > b { color: var(--ew-gold-hi); font-variant-numeric: tabular-nums; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-steps { display: flex; flex-direction: column; gap: 3px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-step { color: var(--ew-dim); font-size: 12px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-step.done { color: #9fe0a0; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-step.cur { color: var(--ew-text); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-qdesc { margin: 0 0 6px; color: #b9b19f; font-size: 12px; line-height: 1.55; white-space: pre-line; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-row-btns { display: flex; justify-content: flex-end; margin-top: 14px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-row-btns .cp-btn { width: auto; }
+
+/* ---- Cfgs do Player (opções do .menu do servidor) ---- */
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-cfg-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-cfg.is-busy .cp-cfg-ctl { opacity: 0.55; pointer-events: none; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-cfg-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid rgba(201, 165, 90, 0.08); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-cfg-row:last-child { border-bottom: 0; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-cfg-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-cfg-txt b { font-size: 12.5px; font-weight: 600; color: var(--ew-text); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-cfg-txt > span { color: var(--ew-dim); font-size: 10.5px; line-height: 1.3; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-cfg-val { margin-left: 8px; padding: 1px 6px; border: 1px solid var(--ew-gold-line); color: var(--ew-gold-hi); font-size: 10.5px; font-weight: 600; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-cfg-ctl { flex: none; display: flex; gap: 4px; align-items: center; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-seg {
+  min-width: 46px; height: 28px; padding: 0 8px; border: 1px solid rgba(201, 165, 90, 0.35);
+  background: rgba(10, 9, 7, 0.6); color: var(--ew-dim); font: inherit; font-size: 11.5px; cursor: pointer;
+}
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-seg.is-on { border-color: var(--ew-gold-hi); color: var(--ew-gold-hi); background: rgba(201, 165, 90, 0.16); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-seg:active { background: rgba(201, 165, 90, 0.24); }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-cfg-num {
+  width: 52px; height: 28px; box-sizing: border-box; padding: 0 6px; text-align: center;
+  border: 1px solid rgba(201, 165, 90, 0.35); background: rgba(0, 0, 0, 0.4); color: var(--ew-text); font: inherit; font-size: 12px;
+}
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-cfg-acc { display: flex; gap: 8px; margin-top: 8px; }
+
+/* janelas do jogo hospedadas numa aba (Clã, Quest, Macros): sem moldura */
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-hosted {
+  position: relative !important;
+  inset: auto !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 300px;
+  margin: 0 !important;
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  z-index: auto !important;
+}
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-hosted.cp-hosted--fixed { width: var(--cp-w) !important; height: auto !important; min-height: 0; display: block !important; margin: 0 auto !important; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-hosted > .ew-head,
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-hosted > .ew-corner { display: none !important; }
+:is(#brpc-charpanel, #brpc-servicespanel, #brpc-vstore) .cp-hosted.silent-dark > div:not(.ew-head):not(.ew-corner) { top: 0 !important; }
+
+/* enquanto a janela Personagem está aberta, todo o resto some (o editor de
+   macro e os popups de confirmação continuam aparecendo por cima) */
+body.brpc-charpanel-open :is(.brpc-wnd, .silent-dark, .l2wnd, .ew-chrome, .mm-panel, #chat, #RadarWnd, #mobile-gamepad):not(#brpc-charpanel):not(#brpc-charpanel *):not(:is(#brpc-servicespanel, #brpc-vstore)):not(:is(#brpc-servicespanel, #brpc-vstore) *):not(#l2-macroeditwnd):not(#l2-clanask):not(.dialog-box):not(#l2-multisellwnd):not(#l2-multisellwnd *):not(#l2-multisell-amount):not(.l2-dialogbox *) {
+  visibility: hidden !important;
+}
+body.brpc-charpanel-open :is(#l2-macroeditwnd, #l2-clanask, .dialog-box, #l2-multisellwnd, #l2-multisell-amount) {
+  visibility: visible !important;
+  z-index: var(--z-over-fullscreen) !important;
+}
+
+/* MENU do mobile aberto: todo o resto some (como na janela Personagem) */
+/* Atalhos da roda abertos: todo o resto some (como o MENU) */
+body.brpc-wheelsc-open :is(.brpc-wnd, .silent-dark, .l2wnd, .ew-chrome, #chat, #chat-feed, #RadarWnd, #mobile-gamepad, #mobile-combat-wheel-canvas, .touch-mobile-actions, .floating-joystick-base, #mobile-consumables):not(#l2-wheelsc):not(#l2-wheelsc *):not(.l2-dialogbox *) {
+  visibility: hidden !important;
+}
+body.brpc-mobilemenu-open :is(.brpc-wnd, .silent-dark, .l2wnd, .ew-chrome, #chat, #RadarWnd, #mobile-gamepad, #mobile-combat-wheel-canvas, .touch-mobile-actions, .floating-joystick-base):not(#l2-mobilemenu):not(#l2-mobilemenu *):not(.l2-dialogbox *) {
+  visibility: hidden !important;
+}
+
+/* Suporte Mágico: botões dos buffs premium com o visual do botão Entrar do
+   login (moldura dourada dupla + textura ui/branding/login-btn-flow-seamless.png
+   correndo sem parar em duas camadas) — servicespanel.js PREMIUM_LABELS. */
+:is(#brpc-servicespanel, #brpc-vstore) :is(.lp-btn, .lp-link).lp-premium {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  --cta-h: 34px;
+  color: #fff7e2 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 8px rgba(40, 24, 0, .85);
+  border: 1px solid #d9b96f !important;
+  background: linear-gradient(180deg, #5d4519 0%, #3d2c0e 55%, #2a1e09 100%) !important;
+  box-shadow: 0 0 0 2px #0b0a08, 0 0 0 3px rgba(126, 101, 56, .55), 0 4px 10px rgba(0, 0, 0, .5) !important;
+}
+:is(#brpc-servicespanel, #brpc-vstore) :is(.lp-btn, .lp-link).lp-premium::before,
+:is(#brpc-servicespanel, #brpc-vstore) :is(.lp-btn, .lp-link).lp-premium::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-under);
+  width: calc(100% + var(--flow-tile));
+  background: url('../ui/branding/login-btn-flow-seamless.png?v=2') 0 100% / var(--flow-tile) var(--flow-h) repeat-x;
+  pointer-events: none;
+  animation: login-cta-flow var(--flow-time) linear infinite;
+}
+:is(#brpc-servicespanel, #brpc-vstore) :is(.lp-btn, .lp-link).lp-premium::before { --flow-h: 100%; --flow-tile: calc(5 * var(--cta-h)); --flow-time: 18s; }
+:is(#brpc-servicespanel, #brpc-vstore) :is(.lp-btn, .lp-link).lp-premium::after {
+  --flow-h: 170%; --flow-tile: calc(8.5 * var(--cta-h)); --flow-time: 30s;
+  opacity: .7;
+  animation-delay: -12s;
+}
+:is(#brpc-servicespanel, #brpc-vstore) :is(.lp-btn, .lp-link).lp-premium:active { transform: translateY(1px); filter: brightness(1.15); }
+@keyframes login-cta-flow { to { transform: translateX(calc(-1 * var(--flow-tile))); } }
+
+/* ---- páginas de NPC nas abas da janela Serviços (l2-page-view.js) ---- */
+:is(#brpc-servicespanel, #brpc-vstore) .lp { display: flex; flex-direction: column; gap: 6px; max-width: 640px; margin: 0 auto; }
+:is(#brpc-servicespanel, #brpc-vstore) .lp-title { margin: 8px 0 2px; }
+:is(#brpc-servicespanel, #brpc-vstore) .lp-text { margin: 0; color: #cfc6b2; font-size: 12px; line-height: 1.45; }
+:is(#brpc-servicespanel, #brpc-vstore) .lp-sep { display: block; height: 1px; margin: 4px 0; background: var(--ew-gold-line); }
+:is(#brpc-servicespanel, #brpc-vstore) .lp-buttons { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+:is(#brpc-servicespanel, #brpc-vstore) .lp-btn { min-height: 34px; font-size: 12px; }
+:is(#brpc-servicespanel, #brpc-vstore) .lp-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px; }
+/* Suporte Mágico: botões menores e mais por linha (dono, 2026-12-13) */
+:is(#brpc-servicespanel, #brpc-vstore) [data-tab="buffer"] .lp-buttons { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 5px; }
+:is(#brpc-servicespanel, #brpc-vstore) [data-tab="buffer"] .lp-btn { min-height: 27px; padding: 0 6px; font-size: 11.5px; }
+:is(#brpc-servicespanel, #brpc-vstore) [data-tab="buffer"] .lp-btn.lp-premium { --cta-h: 27px; }
+:is(#brpc-servicespanel, #brpc-vstore) .lp-link {
+  text-align: left; padding: 7px 10px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(201, 165, 90, 0.14);
+  border-left: 2px solid var(--ew-gold); color: var(--ew-text); font: inherit; font-size: 12px; cursor: pointer;
+}
+:is(#brpc-servicespanel, #brpc-vstore) .lp-link:active { background: rgba(201, 165, 90, 0.16); }
+:is(#brpc-servicespanel, #brpc-vstore) .lp-badges, :is(#brpc-servicespanel, #brpc-vstore) .lp-fields { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* Status (mobile): linha VIP — dourada quando o Premium está ativo */
+.ds-vip-val { color: var(--ew-dim, #9a9182); }
+.ds-vip-val.is-on { color: var(--ew-gold, #e2bd63); font-weight: 700; }

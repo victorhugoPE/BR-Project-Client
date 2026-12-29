@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 398 398"><defs>
+<linearGradient id="mA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf4"/><stop offset=".5" stop-color="#e9e1cf"/><stop offset="1" stop-color="#b9ab92"/></linearGradient>
+<linearGradient id="mB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9cfbb"/><stop offset="1" stop-color="#8f8068"/></linearGradient>
+<linearGradient id="mC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3ecdc"/><stop offset="1" stop-color="#a39378"/></linearGradient>
+<linearGradient id="oA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset=".35" stop-color="#d9a441"/><stop offset=".7" stop-color="#94631c"/><stop offset="1" stop-color="#5a3a10"/></linearGradient>
+<linearGradient id="oB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08d3c"/><stop offset="1" stop-color="#4d320f"/></linearGradient>
+<linearGradient id="pr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#b9bfc9"/><stop offset="1" stop-color="#5d6572"/></linearGradient>
+</defs><defs><radialGradient id="ve" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4dffb0"/><stop offset=".2" stop-color="#17a868"/><stop offset=".6" stop-color="#0a5a3a"/><stop offset="1" stop-color="#03291c"/></radialGradient></defs>
+<circle cx="199" cy="199" r="192" fill="#2a1a08"/><circle cx="199" cy="199" r="185" fill="url(#oA)"/><circle cx="199" cy="199" r="172" fill="none" stroke="#ffeeb8" stroke-width="6" opacity=".7"/><circle cx="199" cy="199" r="160" fill="#2a1a08"/><circle cx="199" cy="199" r="153" fill="url(#ve)"/>
+<circle cx="199" cy="199" r="98" fill="none" stroke="#02261a" stroke-width="16" opacity=".7"/><path d="M199 60 L214 184 L338 199 L214 214 L199 338 L184 214 L60 199 L184 184Z" fill="#6bffc4" opacity=".55"/><circle cx="199" cy="199" r="22" fill="#c9ffe9" opacity=".9"/>
+<path d="M78 172 C88 112 134 76 186 74 C158 96 122 126 104 182Z" fill="#8dffd0" opacity=".75"/><path d="M318 236 C304 284 270 312 234 320 C262 300 288 274 296 236Z" fill="#35e39a" opacity=".6"/></svg>

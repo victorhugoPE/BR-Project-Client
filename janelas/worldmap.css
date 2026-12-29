@@ -1,0 +1,206 @@
+/* Mapa do mundo HD (#brpc-worldmap) e, no fim, os botões e nomes do radar (#RadarWnd).
+   Tokens: --ew-* (style.css). */
+#brpc-worldmap {
+  --wm-sans: Inter, -apple-system, "Segoe UI", sans-serif;
+  --wm-level: #c9bfa6;
+  --wm-focus: #fff3cf;
+  position: fixed;
+  left: 7vw; top: 10vh; width: 86vw; height: 80vh;
+  z-index: 13;
+  display: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  color: var(--ew-text, #ece4d1);
+  font: 400 12px/1.3 var(--wm-sans);
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+  /* "em uso": totalmente ativa, sem a translucidez de repouso da regra de ouro */
+  opacity: 1 !important;
+  background: #0b0a09 !important;
+}
+#brpc-worldmap.wm-mobile {
+  left: 0; top: 0; right: 0; bottom: 0; width: auto; height: auto;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  border-radius: 0 !important;
+  border: 0 !important;
+  z-index: 10020 !important;   /* acima do HUD (até 10010), como as outras telas cheias */
+}
+/* convites e confirmações continuam por cima do mapa em tela cheia. O :not(#_…) só dá
+   peso: a regra .l2wnd do mobile em style.css vale 4 ids */
+body.brpc-worldmap-open :is([id$="ask"], .dialog-box):not(#_#_#_#_#_) { z-index: 10030 !important; }
+
+/* ---- cabeçalho ---- */
+#brpc-worldmap .wm-head {
+  position: relative; flex: none; display: flex; align-items: center; justify-content: space-between;
+  height: 48px; padding: 0 10px; box-sizing: border-box; cursor: move;
+  background: linear-gradient(180deg, #14110e 0, #0b0a09 100%);
+  border-bottom: 1px solid rgba(201, 165, 90, 0.28);
+  z-index: 5;
+}
+#brpc-worldmap.wm-mobile .wm-head { height: 44px; cursor: default; }
+#brpc-worldmap .wm-title {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  font: 600 15px/1 var(--ew-serif, Georgia, serif); letter-spacing: 0.08em;
+  color: var(--ew-gold-hi, #e3c47e); text-shadow: 0 1px 2px #000; pointer-events: none; white-space: nowrap;
+}
+#brpc-worldmap .wm-search {
+  position: relative; display: flex; align-items: center; width: min(340px, 38%); height: 32px;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(201, 165, 90, 0.26); border-radius: 2px; cursor: text;
+}
+#brpc-worldmap.wm-mobile .wm-search { height: 42px; box-sizing: border-box; width: min(300px, 40%); }
+#brpc-worldmap .wm-search:focus-within { border-color: rgba(227, 196, 126, 0.7); background: rgba(255, 255, 255, 0.08); }
+#brpc-worldmap .wm-search-ic { width: 14px; height: 14px; margin: 0 6px 0 9px; flex: none; }
+#brpc-worldmap .wm-input {
+  flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: 0; padding: 0 8px 0 0;
+  color: var(--ew-text, #ece4d1); font: 400 13px var(--wm-sans); user-select: text; -webkit-user-select: text;
+}
+#brpc-worldmap .wm-input::placeholder { color: var(--ew-dim, #a29c8e); }
+#brpc-worldmap .wm-clear {
+  flex: none; width: 32px; height: 100%; padding: 0; background: none; border: 0; cursor: pointer;
+  color: var(--ew-dim, #a29c8e); font: 400 18px/1 var(--wm-sans); touch-action: manipulation;
+}
+#brpc-worldmap.wm-mobile .wm-clear { width: 40px; }
+#brpc-worldmap .wm-clear:hover { color: var(--ew-text, #ece4d1); }
+#brpc-worldmap .wm-results {
+  position: absolute; left: -1px; right: -1px; top: calc(100% + 2px); max-height: min(320px, calc(100dvh - 60px)); overflow-y: auto;
+  background: rgba(14, 12, 10, 0.98); border: 1px solid rgba(201, 165, 90, 0.4); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7);
+  z-index: 10; cursor: default;
+}
+#brpc-worldmap.wm-mobile .wm-results { min-width: 300px; }
+#brpc-worldmap .wm-results[hidden], #brpc-worldmap [hidden] { display: none !important; }
+#brpc-worldmap .wm-res { display: flex; align-items: center; gap: 8px; padding: 7px 10px; cursor: pointer; min-height: 22px; }
+#brpc-worldmap.wm-mobile .wm-res { padding: 10px; }
+#brpc-worldmap .wm-res.is-hi, #brpc-worldmap .wm-res:hover { background: rgba(201, 165, 90, 0.16); }
+#brpc-worldmap .wm-res-n { color: var(--ew-text, #ece4d1); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#brpc-worldmap .wm-res-lv { color: var(--wm-level); font-size: 11px; white-space: nowrap; }
+#brpc-worldmap .wm-res-t { margin-left: auto; padding-left: 8px; color: var(--ew-dim, #a29c8e); font-size: 11px; white-space: nowrap; }
+#brpc-worldmap .wm-res-none { padding: 11px 12px; color: var(--ew-dim, #a29c8e); font-size: 13px; }
+/* ícone do mapa em listas e na legenda; nos pontos vivos, uma bolinha de cada cor */
+#brpc-worldmap .wm-ic { flex: none; width: 18px; height: 18px; }
+#brpc-worldmap .wm-ic-live { display: flex; align-items: center; justify-content: space-between; }
+#brpc-worldmap .wm-ic-live i { width: 5px; height: 5px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7); }
+
+/* ---- botões em losango ---- */
+#brpc-worldmap .wm-dbtn, #brpc-worldmap .wm-close {
+  position: relative; flex: none; width: 36px; height: 36px; padding: 0; border: 0; background: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+#brpc-worldmap .wm-dbtn::before, #brpc-worldmap .wm-close::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; transform: translate(-50%, -50%) rotate(45deg);
+  background: rgba(14, 12, 10, 0.88); border: 1.5px solid var(--ew-gold, #c9a55a); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  transition: background 0.12s, border-color 0.12s;
+}
+#brpc-worldmap .wm-dbtn:hover::before, #brpc-worldmap .wm-close:hover::before { background: rgba(60, 48, 26, 0.95); border-color: var(--ew-gold-hi, #e3c47e); }
+#brpc-worldmap .wm-dbtn:active::before, #brpc-worldmap .wm-close:active::before { background: rgba(90, 70, 34, 0.95); }
+#brpc-worldmap.wm-mobile .wm-dbtn, #brpc-worldmap.wm-mobile .wm-close { width: 44px; height: 44px; }
+#brpc-worldmap.wm-mobile .wm-dbtn::before, #brpc-worldmap.wm-mobile .wm-close::before { width: 28px; height: 28px; }
+#brpc-worldmap .wm-dbtn-in { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+#brpc-worldmap .wm-svg { width: 15px; height: 15px; fill: none; stroke: var(--ew-gold-hi, #e3c47e); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+#brpc-worldmap .wm-close { margin-right: 2px; }
+/* foco do teclado na cor da janela, no lugar do anel azul do navegador */
+#brpc-worldmap button:focus-visible { outline: 2px solid var(--wm-focus); outline-offset: 1px; }
+#brpc-worldmap :is(.wm-dbtn, .wm-close):focus-visible { outline: 0; }
+#brpc-worldmap :is(.wm-dbtn, .wm-close):focus-visible::before { border-color: var(--wm-focus); box-shadow: 0 0 0 2px rgba(255, 243, 207, 0.45); }
+
+/* ---- área do mapa ---- */
+#brpc-worldmap .wm-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #0b3a52; }
+#brpc-worldmap .wm-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: 0; }
+#brpc-worldmap .wm-canvas.is-point { cursor: pointer; }
+#brpc-worldmap .wm-canvas:active { cursor: grabbing; }
+#brpc-worldmap .wm-vignette {
+  position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 0 90px 12px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+#brpc-worldmap .wm-btns { position: absolute; left: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 0; z-index: 3; }
+#brpc-worldmap.wm-mobile .wm-btns { left: 6px; bottom: 6px; }
+
+/* ---- camadas ---- */
+#brpc-worldmap .wm-pop {
+  position: absolute; left: 54px; bottom: 10px; z-index: 4; min-width: 200px; max-height: calc(100% - 12px); overflow-y: auto; box-sizing: border-box; padding: 6px 0;
+  background: rgba(14, 12, 10, 0.97); border: 1px solid rgba(201, 165, 90, 0.4); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7);
+}
+#brpc-worldmap.wm-mobile .wm-pop { left: 58px; bottom: 6px; }
+#brpc-worldmap .wm-pop-row { display: flex; align-items: center; gap: 10px; padding: 8px 14px; cursor: pointer; min-height: 20px; }
+#brpc-worldmap.wm-mobile .wm-pop-row { padding: 12px 14px; }
+#brpc-worldmap .wm-pop-row:hover { background: rgba(201, 165, 90, 0.12); }
+#brpc-worldmap .wm-pop-row input { position: absolute; opacity: 0; pointer-events: none; }
+#brpc-worldmap .wm-pop-box {
+  width: 14px; height: 14px; flex: none; box-sizing: border-box; border: 1.5px solid var(--ew-gold, #c9a55a); transform: rotate(45deg) scale(0.8);
+}
+#brpc-worldmap .wm-pop-row input:checked + .wm-pop-box { background: var(--ew-gold-hi, #e3c47e); box-shadow: inset 0 0 0 2px #17130d; }
+#brpc-worldmap .wm-pop-row input:focus-visible + .wm-pop-box { outline: 2px solid var(--wm-focus); outline-offset: 2px; }
+#brpc-worldmap .wm-pop-row input:not(:checked) ~ .wm-ic { opacity: 0.4; }
+#brpc-worldmap .wm-pop-row input:not(:checked) ~ .wm-pop-lbl { color: var(--ew-dim, #a29c8e); }
+
+/* ---- escala ---- */
+#brpc-worldmap .wm-scale { position: absolute; right: 16px; bottom: 12px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; pointer-events: none; }
+#brpc-worldmap .wm-scale-bar {
+  height: 6px; border: 1.5px solid #f4ecd8; border-top: 0; filter: drop-shadow(0 1px 1px #000); box-sizing: border-box; min-width: 4px;
+}
+#brpc-worldmap .wm-scale-lbl { margin-top: 2px; font: 600 11px/1 var(--wm-sans); color: #f4ecd8; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+
+/* ---- chip do marcador e cartão do ponto ---- */
+#brpc-worldmap .wm-chip, #brpc-worldmap .wm-card {
+  position: absolute; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 8px;
+  background: rgba(12, 10, 8, 0.9); border: 1px solid rgba(201, 165, 90, 0.45); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+  color: var(--ew-text, #ece4d1); max-width: calc(100% - 340px);   /* livre dos botões e da escala */
+}
+#brpc-worldmap.wm-mobile .wm-chip { max-width: calc(100% - 252px); }
+#brpc-worldmap .wm-chip { bottom: 14px; padding: 4px 6px 4px 12px; height: 32px; box-sizing: border-box; }
+#brpc-worldmap.wm-mobile .wm-chip { height: 50px; bottom: 8px; padding-top: 0; padding-bottom: 0; }
+#brpc-worldmap.wm-mobile .wm-pop:not([hidden]) ~ .wm-chip { display: none; }   /* o menu aberto cobriria o começo dele */
+/* mesmo losango do marcador no mapa e no radar */
+#brpc-worldmap .wm-chip-ic {
+  position: relative; isolation: isolate; flex: none; width: 16px; height: 16px; text-align: center;
+  font: 800 10px/16px var(--wm-sans); color: #17130d;
+}
+#brpc-worldmap .wm-chip-ic::before { content: ''; position: absolute; inset: 2px; z-index: -1; transform: rotate(45deg); background: #e6bd4f; }
+#brpc-worldmap .wm-chip-txt { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#brpc-worldmap .wm-chip-btn {
+  flex: none; height: 100%; min-width: 44px; padding: 0 12px; box-sizing: border-box; cursor: pointer;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(201, 165, 90, 0.35); color: var(--ew-text, #ece4d1); font: 500 12px var(--wm-sans);
+  touch-action: manipulation;
+}
+#brpc-worldmap.wm-mobile .wm-chip-btn { height: 40px; }
+#brpc-worldmap .wm-chip-btn:hover { background: rgba(201, 165, 90, 0.22); border-color: var(--ew-gold-hi, #e3c47e); }
+/* no canto, para não cobrir o lugar centralizado pela busca */
+#brpc-worldmap .wm-card {
+  left: auto; right: 14px; top: 14px; transform: none; flex-direction: column; align-items: stretch; gap: 3px;
+  padding: 10px 12px; min-width: 220px; max-width: 300px; box-sizing: border-box;
+}
+#brpc-worldmap.wm-mobile .wm-card { right: 10px; top: 10px; }
+#brpc-worldmap .wm-card-name { padding-right: 26px; font: 600 14px/1.25 var(--ew-serif, Georgia, serif); color: var(--ew-gold-hi, #e3c47e); }
+#brpc-worldmap.wm-mobile .wm-card-name { padding-right: 38px; }
+#brpc-worldmap .wm-card-meta { font-size: 11px; color: var(--ew-dim, #a29c8e); margin-bottom: 5px; }
+#brpc-worldmap .wm-card-mark { height: 30px; }
+#brpc-worldmap .wm-card-x {
+  position: absolute; right: 2px; top: 2px; width: 32px; height: 32px; background: none; border: 0; color: #cfc8b8; font-size: 18px; cursor: pointer;
+}
+#brpc-worldmap.wm-mobile .wm-card-x { width: 44px; height: 44px; right: 0; top: 0; }
+#brpc-worldmap .wm-card-x:hover { color: #fff; }
+
+@media (max-width: 700px) {
+  #brpc-worldmap .wm-title { font-size: 13px; letter-spacing: 0.04em; }
+  #brpc-worldmap.wm-mobile .wm-search { width: 36%; }
+}
+
+/* ---- radar do desktop: botões em losango e nome da zona na letra dos títulos ---- */
+#RadarWnd.radar-desktop .radar-btn {
+  position: relative; display: block; width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer;
+}
+#RadarWnd.radar-desktop .radar-btn::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 15px; height: 15px; box-sizing: border-box;
+  transform: translate(-50%, -50%) rotate(45deg); background: rgba(14, 12, 10, 0.88);
+  border: 1px solid var(--ew-gold, #c9a55a); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+#RadarWnd.radar-desktop .radar-btn:hover::before { background: rgba(60, 48, 26, 0.95); border-color: var(--ew-gold-hi, #e3c47e); }
+#RadarWnd.radar-desktop .radar-btn:active::before { background: rgba(90, 70, 34, 0.95); }
+#RadarWnd.radar-desktop .radar-btn:focus-visible { outline: 0; }
+#RadarWnd.radar-desktop .radar-btn:focus-visible::before { border-color: #fff3cf; box-shadow: 0 0 0 2px rgba(255, 243, 207, 0.45); }
+#RadarWnd.radar-desktop .radar-btn svg {
+  position: absolute; left: 6px; top: 6px; width: 10px; height: 10px; fill: none;
+  stroke: var(--ew-gold-hi, #e3c47e); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+#RadarWnd.radar-desktop .radar-btn.is-off svg { transform: rotate(180deg); }
+#RadarWnd.radar-desktop .radar-zone { font: 600 12px/1.2 var(--ew-serif); letter-spacing: 0.04em; }

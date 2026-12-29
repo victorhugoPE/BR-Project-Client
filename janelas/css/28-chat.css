@@ -1,0 +1,298 @@
+
+/* ChatFilterWnd — Silent Dark Edition */
+#l2-chatfilterwnd {
+  position: fixed;
+  z-index: var(--z-chat-filter);
+  background: rgba(14,12,10,0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid #e3c47e;
+  border-radius: 6px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.85), 0 0 12px rgba(201,165,90,0.2);
+  font-family: -apple-system, "Segoe UI", sans-serif;
+  color: #ece4d1;
+  width: 320px;
+  display: none;
+  user-select: none;
+}
+
+.silent-filter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: linear-gradient(180deg, rgba(40,34,26,0.9), rgba(12,11,9,0.95));
+  border-bottom: 1px solid rgba(201,165,90,0.3);
+  border-radius: 5px 5px 0 0;
+}
+
+.silent-filter-title {
+  font-weight: 600;
+  font-size: 12px;
+  color: #e3c47e;
+  letter-spacing: 0.03em;
+}
+
+.silent-filter-close {
+  cursor: pointer;
+  color: #a29c8e;
+  font-size: 16px;
+  line-height: 1;
+  font-weight: bold;
+  padding: 0 4px;
+}
+.silent-filter-close:hover {
+  color: #f87171;
+}
+
+.silent-filter-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px;
+  font-size: 11px;
+}
+
+.silent-filter-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.silent-filter-col-title {
+  font-weight: bold;
+  font-size: 10px;
+  text-transform: uppercase;
+  color: #7d7668;
+  border-bottom: 1px solid rgba(61,53,40,0.5);
+  padding-bottom: 3px;
+  margin-bottom: 3px;
+}
+
+.silent-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: #ddd5c4;
+}
+.silent-filter-row:hover {
+  color: #f8fafc;
+}
+.silent-filter-row input[type="checkbox"] {
+  accent-color: #e3c47e;
+  cursor: pointer;
+}
+
+.silent-filter-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(12,11,9,0.8);
+  border-top: 1px solid rgba(61,53,40,0.4);
+  border-radius: 0 0 5px 5px;
+}
+
+.silent-btn {
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.silent-btn-primary {
+  background: #0284c7;
+  border: 1px solid #e3c47e;
+  color: #ffffff;
+}
+.silent-btn-primary:hover {
+  background: #0369a1;
+  box-shadow: 0 0 8px rgba(201,165,90,0.4);
+}
+.silent-btn-secondary {
+  background: rgba(40,34,26,0.8);
+  border: 1px solid #5a5244;
+  color: #ddd5c4;
+}
+.silent-btn-secondary:hover {
+  background: rgba(61,53,40,0.8);
+  color: #ffffff;
+}
+.loot-toast {
+  padding: 4px 10px; border-radius: 5px;
+  background: rgba(20,26,16,.9); border: 1px solid #4a6b3a;
+  color: #9ce8a9; font: 11px -apple-system, sans-serif;
+  opacity: 0; transform: translateY(6px); transition: all .3s;
+}
+.loot-toast.show { opacity: 1; transform: translateY(0); }
+
+/* sysMsg lines: distinct from player chat.
+   The COLOUR is an inline style set by js/chat.js (SYS.info yellow,
+   SYS.gain cyan, SYS.error red), because it can come per-message from
+   systemmsg-e.dat and has to win over any rule here. Only the italic is
+   the stylesheet's own: it is what separates a system line from chat at a
+   glance when two lines share a colour. */
+#chat-log .line.sysmsg { font-style: italic; }
+
+/* M5 chat channels + tabs (L2 colors).
+   The tabs are painted with the xdat's own Chatting_Tab1/Tab2 sprites by
+   js/chat.js, so nothing here may draw a box: browser <button> chrome was
+   what made the strip look like a web form. */
+#chat-tabs .chat-tab { background-repeat: no-repeat; }
+#chat-log { line-height: 1.35; }
+
+/* Scrollbar minimalista e discreta no padrão da UI da janela do chat */
+#chat-log::-webkit-scrollbar {
+  width: 4px;
+}
+#chat-log::-webkit-scrollbar-track {
+  background: transparent;
+}
+#chat-log::-webkit-scrollbar-thumb {
+  background: rgba(80, 95, 120, 0.45);
+  border-radius: 2px;
+}
+#chat-log::-webkit-scrollbar-thumb:hover {
+  background: rgba(140, 165, 200, 0.75);
+}
+#chat-log {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(80, 95, 120, 0.45) transparent;
+}
+
+#chat-log .line { padding: 0 1px; }
+#chat-log .line.ch-all { color: #e6eaf2; }
+#chat-log .line.ch-shout { color: #ff9c40; }
+#chat-log .line.ch-tell { color: #e07fe8; }
+#chat-log .line.ch-party { color: #7fe87f; }
+#chat-log .line.ch-clan { color: #8fb3e8; }
+#chat-log .line.ch-trade { color: #e8a0b4; }
+#chat-log .line.ch-hero { color: #7fd8e8; }
+
+/* ChatWnd side buttons */
+.chat-side-btn { pointer-events: auto; cursor: pointer; }
+.chat-side-btn.disabled { opacity: .35; cursor: default; pointer-events: none; }
+
+/* ==========================================================================
+   SILENT DARK THEME — Dedicated Chat & ChatFilterWnd Edition
+   ========================================================================== */
+#chat.silent-dark {
+  background: rgba(8, 11, 16, 0.78) !important;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(55, 65, 81, 0.85);
+  border-radius: 4px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+#chat.silent-dark #chat-head {
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95)) !important;
+  border-bottom: 1px solid rgba(51, 65, 85, 0.8);
+  cursor: ns-resize;
+}
+
+#chat.silent-dark #chat-body {
+  background: transparent !important;
+}
+
+#chat.silent-dark #chat-tabs {
+  background: rgba(10, 14, 22, 0.92);
+  border-top: 1px solid rgba(40, 50, 70, 0.7);
+}
+
+#chat.silent-dark .chat-tab {
+  background: transparent !important;
+  color: #94a3b8;
+  border-top: 2px solid transparent;
+  transition: all 0.15s ease;
+  font-weight: 500;
+}
+
+#chat.silent-dark .chat-tab:hover {
+  background: rgba(30, 41, 59, 0.4) !important;
+  color: #e2e8f0;
+}
+
+#chat.silent-dark .chat-tab.active {
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.95)) !important;
+  border-top: 2px solid #38bdf8 !important;
+  color: #38bdf8 !important;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+}
+
+/* Scrollbar Silent Dark minimalista */
+#chat.silent-dark #chat-log::-webkit-scrollbar,
+#systemmsg-log::-webkit-scrollbar {
+  width: 3px;
+}
+#chat.silent-dark #chat-log::-webkit-scrollbar-track,
+#systemmsg-log::-webkit-scrollbar-track {
+  background: transparent;
+}
+#chat.silent-dark #chat-log::-webkit-scrollbar-thumb,
+#systemmsg-log::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.35);
+  border-radius: 3px;
+}
+#chat.silent-dark #chat-log::-webkit-scrollbar-thumb:hover,
+#systemmsg-log::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.75);
+}
+
+/* Silent Dark glass — scrollbar minimalista 3px ciano, igual ao chat/shortcut.
+   Aplicada a qualquer área com overflow dentro das janelas glass (.silent-dark). */
+.silent-dark ::-webkit-scrollbar {
+  width: 3px;
+}
+.silent-dark ::-webkit-scrollbar-track {
+  background: transparent;
+}
+.silent-dark ::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.35);
+  border-radius: 3px;
+}
+.silent-dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.75);
+}
+.silent-dark * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.35) transparent;
+}
+
+
+/* Microfone do chat (mobile): segurar para falar. Dourado em repouso,
+   vermelho pulsando enquanto ouve. */
+#chat .chat-voice-btn {
+  position: absolute;
+  right: 6px;
+  bottom: 3px;
+  width: 22px;
+  height: 18px;
+  z-index: var(--z-chat-voice);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: 9px;
+  background: rgba(10, 12, 15, 0.85);
+  box-shadow: inset 0 0 0 1px rgba(201, 165, 90, 0.7);
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+#chat .chat-voice-btn svg { width: 13px; height: 13px; fill: #e8cf8a; pointer-events: none; }
+/* o texto do campo não passa por baixo do microfone */
+body.mobile-mode #chat #chat-input { padding-right: 30px !important; box-sizing: border-box !important; }
+#chat .chat-voice-btn.is-listening {
+  background: rgba(150, 24, 18, 0.95);
+  box-shadow: inset 0 0 0 1px #ff8a75, 0 0 0 0 rgba(255, 90, 70, 0.6);
+  animation: chat-voice-pulse 1s ease-out infinite;
+}
+#chat .chat-voice-btn.is-listening svg { fill: #fff; }
+@keyframes chat-voice-pulse {
+  to { box-shadow: inset 0 0 0 1px #ff8a75, 0 0 0 9px rgba(255, 90, 70, 0); }
+}

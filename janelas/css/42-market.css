@@ -1,0 +1,96 @@
+
+/* ==========================================================================
+   MarketWnd (cliente market) — segue a regra de ouro (.brpc-wnd); só layout aqui.
+   ========================================================================== */
+#brpc-marketwnd { position: fixed; width: 540px; max-height: 78vh; z-index: var(--z-window-raised); color: #dcdcdc;
+  font: 12px/1.35 Tahoma, Verdana, sans-serif; display: flex; flex-direction: column; pointer-events: auto; }
+.mk-head { display: flex; align-items: center; gap: 10px; padding: 8px 10px; cursor: move;
+  border-bottom: 1px solid var(--ew-gold-line); }
+.mk-title { color: #e3c47e; font-weight: bold; letter-spacing: 1px; }
+.mk-tickets { margin-left: auto; color: #e3c47e; }
+.mk-close { background: none; border: none; color: #ccc; font-size: 18px; cursor: pointer; padding: 0 4px; }
+.mk-banner { display: none; margin: 6px 10px 0; padding: 6px 8px; border-radius: 3px;
+  background: rgba(160, 60, 40, 0.35); color: #ffd7c4; }
+.mk-tabs { display: flex; gap: 4px; padding: 8px 10px 0; }
+.mk-tab { flex: 1; }
+.mk-tab.is-on { background: rgba(231, 199, 122, 0.22); border-color: rgba(231, 199, 122, 0.55); color: #f3dfa8; }
+.mk-body { flex: 1; overflow-y: auto; padding: 8px 10px; min-height: 220px; }
+.mk-msg { min-height: 18px; padding: 4px 10px 8px; }
+.mk-msg.is-ok { color: #9fe0a0; }
+.mk-msg.is-err, .mk-sum.is-err, .mk-hint.is-err { color: #ff9c8a; }
+.mk-btn { background: rgba(12, 11, 9, 0.6); border: 1px solid rgba(201, 165, 90, 0.3); color: #ece4d1;
+  border-radius: 3px; padding: 4px 8px; cursor: pointer; font: inherit; }
+.mk-btn:hover:not(:disabled) { background: rgba(201, 165, 90, 0.14); }
+.mk-btn:disabled { opacity: 0.4; cursor: default; }
+.mk-primary { border-color: rgba(231, 199, 122, 0.6); color: #f3dfa8; }
+.mk-danger { border-color: rgba(220, 90, 70, 0.6); color: #ffb3a6; }
+.mk-tools { display: flex; gap: 6px; margin-bottom: 6px; }
+.mk-input { background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(201, 165, 90, 0.25); color: #ece4d1;
+  border-radius: 3px; padding: 4px 6px; font: inherit; min-width: 0; }
+.mk-tools .mk-input:first-child { flex: 1; }
+.mk-row { display: grid; grid-template-columns: 1fr 60px 76px 84px 88px; align-items: center; gap: 6px;
+  padding: 4px 2px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+.mk-hrow { color: #a99f86; font-size: 11px; border-bottom-color: rgba(255, 255, 255, 0.12); }
+.mk-num { text-align: right; font-variant-numeric: tabular-nums; }
+.mk-total { color: #f3dfa8; }
+.mk-act { text-align: right; }
+.mk-item { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.mk-ico { width: 32px; height: 32px; flex: none; background: rgba(0, 0, 0, 0.4); border-radius: 2px; }
+.mk-ico img { width: 32px; height: 32px; display: block; }
+.mk-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-aug { color: #c79bff; font-size: 11px; }
+.mk-tag { color: #8fa; font-size: 11px; }
+.mk-empty, .mk-hint, .mk-note { color: #9a9a9a; padding: 12px 4px; }
+.mk-note { font-size: 11px; padding-top: 8px; }
+.mk-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px;
+  background: rgba(231, 199, 122, 0.08); border-left: 2px solid rgba(231, 199, 122, 0.5); }
+.mk-qty { width: 80px; }
+.mk-sum { flex-basis: 100%; color: #cfc6b0; }
+.mk-pager { display: flex; justify-content: center; align-items: center; gap: 10px; padding-top: 8px; color: #aaa; }
+.mk-sell { display: flex; gap: 10px; }
+.mk-grid { width: 230px; flex: none; display: flex; flex-wrap: wrap; gap: 3px; align-content: flex-start;
+  max-height: 330px; overflow-y: auto; }
+.mk-cell { position: relative; width: 34px; height: 34px; background: rgba(0, 0, 0, 0.4); border: 1px solid transparent;
+  border-radius: 2px; cursor: pointer; }
+.mk-cell.is-on { border-color: #e7c77a; }
+.mk-cell img { width: 32px; height: 32px; display: block; }
+.mk-cnt, .mk-ench { position: absolute; font-size: 9px; text-shadow: 0 0 2px #000; }
+.mk-cnt { right: 1px; bottom: 0; }
+.mk-ench { left: 1px; top: 0; color: #9fd2ff; }
+.mk-form { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.mk-field { display: flex; flex-direction: column; gap: 3px; color: #a99f86; font-size: 11px; }
+@media (max-width: 900px) {
+  #brpc-marketwnd { width: min(540px, 96vw); }
+  .mk-row { grid-template-columns: 1fr 44px 60px 66px 74px; font-size: 11px; }
+  .mk-sell { flex-direction: column; }
+  .mk-grid { width: auto; max-height: 160px; }
+  .mk-btn { padding: 6px 10px; }
+}
+/* MarketWnd — expandir (desktop), grupos por grade, alerta de taxa */
+#brpc-marketwnd.is-max { left: 8px !important; top: 8px !important; width: calc(100vw - 16px); max-height: none;
+  height: calc(100vh - 16px); }
+#brpc-marketwnd.is-max .mk-grid { width: 360px; max-height: none; }
+.mk-max { background: none; border: none; color: #ccc; font-size: 15px; cursor: pointer; padding: 0 4px; }
+.mk-filter { flex: 1; }
+.mk-group { padding: 8px 2px 3px; color: #e7c77a; font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+  border-bottom: 1px solid rgba(231, 199, 122, 0.25); }
+.mk-feeline { color: #f3c98a; font-size: 11px; }
+.mk-confirm { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 3px;
+  background: rgba(231, 160, 60, 0.12); border: 1px solid rgba(231, 160, 60, 0.45); }
+.mk-warn { color: #ffc773; font-weight: bold; }
+@media (max-width: 900px) { .mk-max { display: none; } }
+body.mobile-mode .mk-max { display: none; }
+/* Mercado sempre opaco (pedido do dono, 2026-12-11): exceção à opacidade de
+   repouso da regra de ouro, no desktop e no mobile. */
+#brpc-marketwnd.brpc-wnd { opacity: 1 !important; background: linear-gradient(180deg, rgb(40, 34, 25) 0, rgb(24, 21, 17) 140px, rgb(15, 13, 11) 100%) !important; }
+/* Mobile: cobre a tela toda, acima do HUD (mesmo nível do inventário em tela cheia). */
+body.mobile-mode #brpc-marketwnd {
+  inset: 0 !important; width: 100vw !important; height: 100dvh !important;
+  max-width: none !important; max-height: none !important; margin: 0 !important;
+  border: none !important; border-radius: 0 !important; box-shadow: none !important;
+  transform: none !important; z-index: var(--z-mobile-fullscreen) !important;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  box-sizing: border-box;
+}
+body.mobile-mode #brpc-marketwnd .mk-head { cursor: default; }
+body.mobile-mode #brpc-marketwnd .mk-close { font-size: 26px; min-width: 44px; min-height: 40px; }

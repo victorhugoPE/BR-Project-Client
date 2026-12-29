@@ -1,0 +1,248 @@
+
+/* ==========================================================================
+   Loja Valliance (mobile, dono 2026-12-13): botão V no canto inferior
+   direito, com um anel dourado girando em volta; abre #brpc-vstore (mesma
+   janela da Serviços, js/ui/servicespanel.js VSTORE_TABS).
+   ========================================================================== */
+#mobile-vstore-btn { display: none; }
+body.mobile-mode #mobile-vstore-btn {
+  display: block;
+  position: fixed;
+  right: max(10px, env(safe-area-inset-right));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  z-index: var(--z-store-button);
+  background: radial-gradient(circle at 50% 40%, #2d2414 0%, #120e08 70%);
+  box-shadow: 0 0 0 1px rgba(226, 189, 99, 0.85), 0 2px 6px rgba(0, 0, 0, 0.7);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+body.mobile-mode #mobile-vstore-btn img {
+  position: relative;
+  z-index: var(--z-raise-1);
+  width: 72%;
+  height: 72%;
+  margin: 14%;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px rgba(255, 220, 140, 0.6));
+}
+/* anel de luz girando em volta do botão */
+body.mobile-mode #mobile-vstore-btn::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(255, 224, 150, 0) 0deg, rgba(255, 224, 150, 0.95) 60deg,
+    rgba(255, 224, 150, 0) 120deg, rgba(255, 224, 150, 0) 180deg, rgba(255, 224, 150, 0.95) 240deg,
+    rgba(255, 224, 150, 0) 300deg);
+  -webkit-mask: radial-gradient(circle, transparent 62%, #000 64%, #000 70%, transparent 72%);
+  mask: radial-gradient(circle, transparent 62%, #000 64%, #000 70%, transparent 72%);
+  animation: vstore-ring 3s linear infinite;
+  pointer-events: none;
+}
+body.mobile-mode #mobile-vstore-btn:active { filter: brightness(1.25); }
+@keyframes vstore-ring { to { transform: rotate(360deg); } }
+body.brpc-charpanel-open #mobile-vstore-btn,
+body.brpc-mobilemenu-open #mobile-vstore-btn,
+body.brpc-wheelsc-open #mobile-vstore-btn,
+body.mobile-inventory-open #mobile-vstore-btn { display: none; }
+
+/* Desktop (dono 2026-12-19): Teleporte em cima, Buffer embaixo, no meio da
+   borda direita. Abrem a página do servidor no NpcDialog do desktop.
+   js/ui/desktop-services-btns.js */
+#brpc-desk-services {
+  position: fixed;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: var(--z-desk-services);
+}
+body.mobile-mode #brpc-desk-services { display: none; }
+.brpc-desk-svc {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .7));
+  transition: filter .15s ease, transform .15s ease;
+}
+.brpc-desk-svc:hover:not(:disabled) { filter: brightness(1.2) drop-shadow(0 0 6px rgba(236, 211, 140, .55)); }
+.brpc-desk-svc:active:not(:disabled) { transform: scale(.94); }
+.brpc-desk-svc:disabled { opacity: .35; cursor: default; }
+
+/* saldo de Donate Coin no topo da loja */
+#brpc-vstore .cp-head { position: relative; }
+#brpc-vstore .cp-coins {
+  position: absolute;
+  right: 52px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ew-gold);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Loja Valliance — Starter Pack (js/ui/vstore-packs.js; print do dono)
+   ========================================================================== */
+#brpc-vstore .cp-page[data-tab="packs"] { padding: 8px 12px 12px; }
+#brpc-vstore .sp { position: relative; }
+#brpc-vstore .sp-h {
+  margin: 0;
+  font: 600 17px/1.2 var(--ew-serif, Georgia, serif);
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  color: #f1e3c0;
+}
+#brpc-vstore .sp-sub { margin: 2px 0 10px; color: #cfc6b2; font-size: 11.5px; }
+#brpc-vstore .sp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+#brpc-vstore .sp-card {
+  --tier: #c8915a;
+  --tier-soft: rgba(200, 145, 90, 0.16);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px 10px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--tier) 55%, transparent);
+  background: linear-gradient(180deg, var(--tier-soft) 0%, rgba(20, 18, 15, 0.92) 38%, rgba(16, 15, 13, 0.96) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+#brpc-vstore .sp-card.is-silver { --tier: #b9c3cf; --tier-soft: rgba(185, 195, 207, 0.12); }
+#brpc-vstore .sp-card.is-gold { --tier: #e2bd63; --tier-soft: rgba(226, 189, 99, 0.16); }
+#brpc-vstore .sp-badge {
+  align-self: flex-start;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--tier) 70%, transparent);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--tier);
+  font: 700 9.5px/1.4 -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+#brpc-vstore .sp-head { display: flex; align-items: center; gap: 8px; }
+#brpc-vstore .sp-ic {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(201, 165, 90, 0.7), 0 1px 3px rgba(0, 0, 0, 0.8);
+  background: #0b0b0d;
+}
+#brpc-vstore .sp-ic img { width: 100%; height: 100%; display: block; }
+#brpc-vstore .sp-chest { width: 30px; height: 30px; }
+#brpc-vstore .sp-ttl { display: flex; flex-direction: column; min-width: 0; }
+#brpc-vstore .sp-ttl b {
+  font: 600 14px/1.15 var(--ew-serif, Georgia, serif);
+  font-variant: small-caps;
+  color: #f1e3c0;
+}
+#brpc-vstore .sp-ttl span {
+  font: 700 8.5px/1.4 -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #b9b0a0;
+}
+#brpc-vstore .sp-price {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(201, 165, 90, 0.22);
+}
+#brpc-vstore .sp-now { font: 700 20px/1 -apple-system, "Segoe UI", sans-serif; color: var(--tier); }
+#brpc-vstore .sp-cur { font-size: 11px; font-weight: 700; color: var(--tier); }
+#brpc-vstore .sp-was { font-size: 10.5px; color: #9a9182; }
+#brpc-vstore .sp-off {
+  margin-left: auto;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.4);
+  color: var(--tier);
+  font: 700 9px/1.3 -apple-system, "Segoe UI", sans-serif;
+  font-style: normal;
+  letter-spacing: 0.08em;
+}
+#brpc-vstore .sp-list { display: flex; flex-direction: column; gap: 4px; }
+#brpc-vstore .sp-item { display: grid; grid-template-columns: 24px 36px minmax(0, 1fr); align-items: center; gap: 5px; }
+#brpc-vstore .sp-qty { text-align: right; font-size: 11px; color: #f1e3c0; }
+#brpc-vstore .sp-name { font-size: 11px; color: #d6cdb9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* VIP: medalha redonda com o número do nível (não é item no servidor) */
+#brpc-vstore .sp-vip { border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+#brpc-vstore .sp-vip::after {
+  font: 800 12px/1 Georgia, serif;
+  color: #fff6dc;
+  text-shadow: 0 1px 2px #000;
+}
+#brpc-vstore .sp-vip-1 { background: radial-gradient(circle at 40% 35%, #e0a36a, #8a5126 75%); }
+#brpc-vstore .sp-vip-1::after { content: '1'; }
+#brpc-vstore .sp-vip-2 { background: radial-gradient(circle at 40% 35%, #8fb6dd, #2c4f78 75%); }
+#brpc-vstore .sp-vip-2::after { content: '2'; }
+#brpc-vstore .sp-vip-3 { background: radial-gradient(circle at 40% 35%, #ff9a62, #a3271a 75%); }
+#brpc-vstore .sp-vip-3::after { content: '3'; }
+#brpc-vstore .sp-foot { margin-top: auto; padding-top: 6px; display: flex; justify-content: center; }
+#brpc-vstore .sp-buy {
+  min-width: 110px;
+  height: 28px;
+  border-radius: 5px;
+  border: 1px solid #d9b96f;
+  background: linear-gradient(180deg, #5d4519 0%, #3d2c0e 55%, #2a1e09 100%);
+  color: #fff7e2;
+  font: 600 12px/1 -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0.08em;
+  box-shadow: 0 0 0 2px #0b0a08, 0 0 0 3px rgba(126, 101, 56, .55);
+}
+#brpc-vstore .sp-buy:active { filter: brightness(1.15); transform: translateY(1px); }
+#brpc-vstore .sp-done {
+  height: 28px;
+  line-height: 28px;
+  color: var(--tier);
+  font: 700 11px/28px -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+#brpc-vstore .sp-confirm {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-raise-5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.62);
+}
+#brpc-vstore .sp-confirm-box {
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(201, 165, 90, 0.6);
+  background: #17140f;
+  color: #d6cdb9;
+  font-size: 12px;
+}
+#brpc-vstore .sp-confirm-box b { color: #f1e3c0; font-size: 14px; }
+#brpc-vstore .sp-confirm-row { display: flex; justify-content: flex-end; gap: 8px; }
+#brpc-vstore .sp-btn-ghost {
+  min-width: 90px;
+  height: 28px;
+  border-radius: 5px;
+  border: 1px solid #5a5446;
+  background: #1f1d19;
+  color: #bdb5a2;
+}

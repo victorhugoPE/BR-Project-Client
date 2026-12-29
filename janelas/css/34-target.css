@@ -1,0 +1,142 @@
+
+/* TargetStatusWnd bar fills (art is native BarCtrl, colors AUTHORED) */
+.target-bar-hp > div { background: linear-gradient(#e05656, #a02828); }
+.target-bar-mp > div { background: linear-gradient(#5a7fe0, #2c4aa0); }
+
+/* ==========================================================================
+   Target (desktop e mobile) — visual cliente: painel escuro que esmaece até transparente
+   nas bordas (elipse), nome centralizado, × à direita, barra de HP escura com
+   contorno dourado-oliva. No mobile só muda posição/escala (regras acima).
+   ========================================================================== */
+/* (desktop e mobile) */
+  #l2-targetstatuswnd {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  /* Fundo escuro com as quatro bordas esmaecendo até zero (máscaras cruzadas). */
+  #l2-targetstatuswnd::before {
+    content: '';
+    position: absolute;
+    inset: -12px -40px;
+    z-index: var(--z-under);
+    pointer-events: none;
+    background: rgba(10, 11, 13, 0.9);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 25%, #000 75%, transparent 100%),
+      linear-gradient(180deg, transparent 0, #000 30%, #000 70%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent 0, #000 25%, #000 75%, transparent 100%),
+      linear-gradient(180deg, transparent 0, #000 30%, #000 70%, transparent 100%);
+    mask-composite: intersect;
+  }
+  #l2-targetstatuswnd .tgt-head {
+    height: 22px !important;
+    background: none !important;
+    border-bottom: none !important;
+    padding: 0 14px !important;
+  }
+  #l2-targetstatuswnd .tgt-name {
+    font: 600 13px/1 -apple-system, "Segoe UI", sans-serif !important;
+    letter-spacing: 0.02em;
+    text-shadow: 0 1px 2px #000, 0 0 3px rgba(0, 0, 0, 0.8);
+    padding-top: 6px !important;
+  }
+  /* Mobile: a janela é reduzida a 0.72, então o nome sobe na mesma proporção e
+     sai com os mesmos 13px do nome em cima da cabeça (dono, 2026-12-21). */
+  body.mobile-mode #l2-targetstatuswnd { height: 56px !important; }
+  body.mobile-mode #l2-targetstatuswnd .tgt-head { height: 28px !important; }
+  body.mobile-mode #l2-targetstatuswnd .tgt-name { font-size: calc(13px / 0.72) !important; line-height: 1.15 !important; }
+  #l2-targetstatuswnd .target-close-btn {
+    right: 6px !important;
+    top: 6px !important;
+    font-size: 12px !important;
+    font-weight: 400 !important;
+    color: rgba(216, 216, 216, 0.45) !important;
+    text-shadow: 0 1px 2px #000;
+  }
+  #l2-targetstatuswnd .target-close-btn:hover {
+    color: rgba(255, 255, 255, 0.95) !important;
+  }
+  #l2-targetstatuswnd .tgt-body {
+    padding: 5px 8px 0 !important;
+    gap: 2px !important;
+  }
+  #l2-targetstatuswnd .tgt-hp {
+    height: 13px !important;
+    background: #15150f !important;
+    border: 1px solid #77704a !important;
+    border-radius: 1px !important;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.6) !important;
+  }
+  #l2-targetstatuswnd .tgt-hp-fill {
+    background: linear-gradient(180deg, #d63a2c, #8e1810) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+  #l2-targetstatuswnd .tgt-hp-text {
+    font: 700 9px/1 -apple-system, "Segoe UI", sans-serif !important;
+  }
+  #l2-targetstatuswnd .tgt-mp {
+    height: 4px !important;
+    background: #0f1116 !important;
+    border: 1px solid #3d4a66 !important;
+    border-radius: 1px !important;
+  }
+
+/* ==========================================================================
+   Target da Silent Dark (js/ui/targetstatuswnd-silent.js): medidas do
+   interface.xdat e texturas do L2UI_CH3.u do pacote. HP e CP ocupam as linhas de
+   cima da textura (8 e 6 px), como no original.
+   ========================================================================== */
+#l2-targetstatuswnd.sd-target {
+  width: 190px !important;
+  height: 46px !important;
+  opacity: 1 !important;
+  user-select: none;
+  pointer-events: auto;
+}
+#l2-targetstatuswnd.sd-target::before { display: none; }
+/* 190 px já cabem no celular: sem a redução de 0.72 da outra janela. */
+body.mobile-mode #l2-targetstatuswnd.sd-target { height: 46px !important; transform: translateX(-50%) !important; }
+@media (max-width: 900px) {
+  #l2-targetstatuswnd.sd-target { transform: translateX(-50%) !important; }
+}
+.sd-target > * { position: absolute; }
+.sd-target > [hidden] { display: none; }
+.sd-target-glow {
+  left: 21px; top: 8px; width: 134px; height: 16px;
+  background:
+    url('/gamedata/ui-silent/target/nameglowl.png') 0 0 / 32px 16px no-repeat,
+    url('/gamedata/ui-silent/target/nameglowr.png') 100% 0 / 32px 16px no-repeat,
+    url('/gamedata/ui-silent/target/nameglowc.png') 32px 0 / 70px 16px no-repeat;
+}
+.sd-target-name {
+  left: 12px; top: 9px; width: 157px; height: 14px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center;
+  font: 12px/14px Tahoma, Verdana, sans-serif;
+  text-shadow: 1px 1px 1px #000;
+}
+.sd-target-hp, .sd-target-cp {
+  left: 12px; width: 162px;
+  background: url('/gamedata/ui-silent/target/targetbgbar.png') 0 0 repeat-x;
+}
+.sd-target-hp { top: 30px; height: 12px; }
+.sd-target-cp { top: 24px; height: 6px; }
+.sd-target-hp-fill {
+  height: 12px;
+  background: url('/gamedata/ui-silent/target/ps_hpbar_t.png') 0 0 repeat-x;
+}
+.sd-target-value {
+  left: 12px; top: 32px; width: 162px; height: 10px;
+  text-align: center; color: #fff; pointer-events: none;
+  font: 10px/10px Tahoma, Verdana, sans-serif;
+  text-shadow: 1px 1px 1px #000;
+}
+.sd-target-close {
+  left: 160px; top: 6px; width: 15px; height: 15px;
+  padding: 0; border: 0; cursor: pointer;
+  background: url('/gamedata/ui-silent/target/frameclosebtn.png') 0 0 / 15px 15px no-repeat;
+}
+.sd-target-close:hover { background-image: url('/gamedata/ui-silent/target/framecloseonbtn.png'); }

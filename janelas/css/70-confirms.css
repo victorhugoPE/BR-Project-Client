@@ -1,0 +1,12 @@
+/* confirmation box, duel answer and return to character selection. Everything here hangs from .ar-confirms or .ar-confirms-* */
+/* Sem fundo escuro: a pergunta não trava o jogo. Fica no alto, por cima da tela de morte. */
+.ar-confirms {
+  position: fixed; left: 0; right: 0; top: 14%; z-index: var(--z-confirm);
+  display: flex; justify-content: center; pointer-events: none;
+}
+.ar-confirms .brpc-confirm-panel { pointer-events: auto; max-height: 76vh; overflow-y: auto; }
+.ar-confirms .brpc-confirm-text { overflow-wrap: anywhere; margin-bottom: 8px; }
+.ar-confirms-time { text-align: center; font-size: 11px; color: #a29c8e; min-height: 14px; margin-bottom: 8px; }
+@media (pointer: coarse) {
+  .ar-confirms { top: 8px; }
+}

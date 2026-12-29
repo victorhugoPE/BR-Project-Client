@@ -1,0 +1,218 @@
+
+/* ==========================================================================
+   Atalhos móveis que ocupam o espaço da Stamina (tamanho de potion)
+   ========================================================================== */
+.mobile-stamina-shortcuts {
+  position: fixed;
+  top: max(6px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  z-index: var(--z-utility-strip);
+  pointer-events: auto;
+}
+
+.mobile-stamina-shortcuts[hidden] {
+  display: none !important;
+}
+
+.mobile-stamina-shortcuts button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.2px solid rgba(202, 138, 4, 0.60);
+  background: rgba(8, 12, 18, 0.92);
+  color: #facc15;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.70), inset 0 1px 2px rgba(255, 255, 255, 0.18);
+  font: bold 13px/1 Tahoma, sans-serif;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-stamina-shortcuts button:active {
+  transform: scale(0.90);
+  border-color: #fde047;
+  background: rgba(234, 179, 8, 0.28);
+}
+
+/* ==========================================================================
+   Superfície Canvas 2D Dedicada de Combate (Action Pad 252x170)
+   ========================================================================== */
+
+#mobile-combat-wheel-canvas,
+.touch-mobile-actions,
+.mobile-combat-canvas {
+  position: fixed !important;
+  bottom: max(10px, env(safe-area-inset-bottom)) !important;
+  right: max(10px, env(safe-area-inset-right)) !important;
+  width: var(--l2-wheel-w, 320px) !important;   /* 2 rodas: alarga para a esquerda */
+  height: 310px !important;
+  transform-origin: bottom right;
+  transform: scale(calc(var(--l2-mobile-scale, 1) * var(--l2-wheel-scale)));   /* roda a 77% */
+  pointer-events: auto !important;
+  touch-action: none;
+  z-index: var(--z-combat-wheel);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: opacity 0.18s ease;
+  /* roda de ações: em repouso 60% (as demais janelas seguem os 75% padrão) */
+  --brpc-wnd-idle-opacity: 0.6;
+}
+
+/* Rodas posicionadas pelo JS dentro do quadrante BR (dono, 2026-12-20;
+   js/ui/wheel-layout.js): o canvas tem o tamanho exato das rodas, em px de tela */
+#mobile-combat-wheel-canvas {
+  left: var(--l2-wheel-left, auto) !important;
+  top: var(--l2-wheel-top, auto) !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: var(--l2-wheel-w, 320px) !important;
+  height: var(--l2-wheel-h, 310px) !important;
+  transform: none !important;
+}
+
+/* ==========================================================================
+   Utility Strip Dedicada (176x64) — Topo Direito Deslocado à Esquerda
+   Fica à esquerda do Zoom e Fullscreen com opacidade suave quando em repouso
+   ========================================================================== */
+
+#mobile-utility-strip-canvas,
+.touch-mobile-utility {
+  position: fixed;
+  top: max(4px, env(safe-area-inset-top));
+  /* left of the 92x92 radar (#RadarWnd.radar-mobile), which sits left of the
+     fullscreen/zoom column: 38px column + radar + 6px gap */
+  right: calc(max(8px, env(safe-area-inset-right)) + 26px + 92px + 6px);
+  width: 224px;
+  height: 56px;
+  transform-origin: top right;
+  transform: scale(var(--l2-mobile-scale, 1));
+  pointer-events: auto !important;
+  touch-action: none;
+  z-index: var(--z-mobile-corner) !important;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  opacity: 0.92;
+  transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.16s ease;
+}
+
+/* regra de ouro como a roda (dono, 2026-12-20): 60% parada, 100% ao tocar */
+#mobile-utility-strip-canvas { --brpc-wnd-idle-opacity: 0.6; }
+#mobile-utility-strip-canvas.is-active,
+#mobile-utility-strip-canvas:active {
+  opacity: 1.0 !important;
+}
+
+/* Zona de Wake invisível para despertar via duplo toque se a barra estiver oculta */
+.mobile-utility-wake-zone {
+  position: fixed !important;
+  top: max(4px, env(safe-area-inset-top)) !important;
+  right: calc(max(8px, env(safe-area-inset-right)) + 38px + 92px + 6px) !important;
+  width: 176px !important;
+  height: 64px !important;
+  z-index: var(--z-utility-strip) !important;
+  background: transparent !important;
+  touch-action: none;
+  pointer-events: none;
+}
+
+.mobile-utility-wake-zone.is-waiting-wake {
+  pointer-events: auto !important;
+}
+
+/* Indicador sutil de wake (ponto ciano discreto no topo) quando a Utility Strip estiver oculta */
+.mobile-utility-wake-zone.is-waiting-wake::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  right: 18px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+  opacity: 0.45;
+  pointer-events: none;
+  animation: pulseWakeDot 2.4s infinite ease-in-out;
+}
+
+@keyframes pulseWakeDot {
+  0%, 100% { opacity: 0.25; transform: scale(0.9); }
+  50% { opacity: 0.75; transform: scale(1.2); }
+}
+
+/* ==========================================================================
+   Coordenação de Telas (mobile-viewport-layout)
+   Sempre que uma janela estiver aberta, esconde a roda de combate e joystick
+   ========================================================================== */
+
+html.touch-mobile-panel-open #mobile-combat-wheel-canvas,
+html.touch-mobile-panel-open .touch-mobile-actions,
+html.touch-mobile-panel-open .floating-joystick-base,
+html.touch-mobile-panel-open #joystick-touch-zone,
+body.touch-mobile-panel-open #mobile-combat-wheel-canvas,
+body.touch-mobile-panel-open .touch-mobile-actions,
+body.touch-mobile-panel-open .floating-joystick-base,
+body.touch-mobile-panel-open #joystick-touch-zone {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.18s ease;
+}
+
+/* Aviso visual em Modo Retrato (força widescreen) */
+#mobile-portrait-warning {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-portrait-warning);
+  background: rgba(8, 12, 20, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #f1f5f9;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+  padding: 24px;
+}
+
+.phone-rotate-icon {
+  font-size: 52px;
+  animation: rotatePhone 2.2s infinite ease-in-out;
+}
+
+.phone-rotate-text {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  max-width: 280px;
+  line-height: 1.5;
+  color: #e2e8f0;
+}
+
+@keyframes rotatePhone {
+  0% { transform: rotate(0deg); }
+  50% { transform: rotate(90deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+  #mobile-portrait-warning {
+    display: flex;
+  }
+}
+
+/* AUTOFARM (mobile): round button right of the middle-bottom consumable row
+   (#mobile-consumables: 5 x 21px + 4 x 4px gap = 121px, centred -> half 60.5px).
+   Same 21px round look as the slots; ON reuses the V button's rotating ring. */
+/* Autofarm ligado: anel azul girando sobre o botão central da roda (segurar o centro
+   liga/desliga). Camada com a mesma posição e escala do canvas da roda
+   (.touch-mobile-actions), sem receber toques. Centro do botão: (160,165),
+   raio 46 no espaço 320x310 do canvas. */
+#wheel-autofarm-fx { display: none; }

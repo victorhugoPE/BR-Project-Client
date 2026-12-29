@@ -1,0 +1,30 @@
+[package]
+name = "mundo"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+contratos.workspace = true
+placa.workspace = true
+glam.workspace = true
+bytemuck.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+wgpu.workspace = true
+thiserror.workspace = true
+log.workspace = true
+bytes = "1"
+
+[dev-dependencies]
+arquivos.workspace = true
+efeitos.workspace = true
+regras.workspace = true
+futures-executor = "0.3"
+pollster.workspace = true
+png.workspace = true
+criaturas.workspace = true
+gltf = { version = "1.4", default-features = false, features = ["utils", "extras", "names"] }
+
+[lints]
+workspace = true

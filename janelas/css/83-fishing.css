@@ -1,0 +1,18 @@
+/* fishing. Everything here hangs from .ar-fishing or .ar-fishing-* */
+.ar-fishing-body { display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; height: 100%; padding: 8px 10px; color: #ece4d1; font-size: 12px; }
+.ar-fishing-head { display: flex; align-items: baseline; gap: 6px; }
+.ar-fishing-title { flex: 1; font-weight: 700; color: #e3c47e; }
+.ar-fishing-lure { font-size: 10px; color: #8dffb0; }
+.ar-fishing-time { min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+.ar-fishing-bar { position: relative; height: 14px; border: 1px solid rgba(201,165,90,0.45); border-radius: 3px; background: #0c0b09; overflow: hidden; }
+.ar-fishing-bar::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(236,228,209,0.6); }
+.ar-fishing-fill { height: 100%; background: linear-gradient(180deg, #5fb4e8, #2a6c99); }
+.ar-fishing-deceptive .ar-fishing-fill { background: linear-gradient(180deg, #e8925f, #99452a); }
+.ar-fishing-hint { min-height: 16px; text-align: center; }
+.ar-fishing-result { min-height: 16px; text-align: center; color: #9fd98a; }
+.ar-fishing-result.ar-fishing-bad { color: #e88a7a; }
+.ar-fishing-row { display: flex; gap: 6px; }
+.ar-fishing-row > div { flex: 1; }
+.ar-fishing-actions > div { height: 42px; }
+.ar-fishing-extra > div { height: 26px; }
+.ar-fishing-mobile .ar-fishing-extra > div { height: 32px; }

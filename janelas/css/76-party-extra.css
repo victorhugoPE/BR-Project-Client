@@ -1,0 +1,82 @@
+/* party positions, radar marks, party matching and command channel. Everything here hangs from .ar-party-extra or .ar-party-extra-* */
+.ar-party-extra .ew-body { display: flex; flex-direction: column; gap: 6px; }
+.ar-party-extra-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.ar-party-extra-btn {
+  flex: 1 1 auto;
+  min-height: 26px;
+  padding: 3px 8px;
+  border: 1px solid var(--ew-gold-line);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #2c261c, #15120d);
+  color: var(--ew-gold-hi);
+  font: 600 11px/1.2 -apple-system, "Segoe UI", Inter, sans-serif;
+  cursor: pointer;
+}
+.ar-party-extra-btn:hover:not(:disabled) { border-color: var(--ew-gold); }
+.ar-party-extra-btn:disabled { opacity: 0.4; cursor: default; }
+.ar-party-extra-input {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 26px;
+  padding: 2px 6px;
+  border: 1px solid var(--ew-gold-line);
+  border-radius: 2px;
+  background: #0c0b09;
+  color: var(--ew-text);
+  font: inherit;
+  user-select: text;
+}
+/* the region names need the width; the two buttons go to a second line if they must */
+select.ar-party-extra-input { flex-basis: 140px; }
+.ar-party-extra-field { flex: none; display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 6px; }
+.ar-party-extra-head { flex: none; display: flex; flex-direction: column; gap: 1px; }
+.ar-party-extra-list {
+  flex: 0 1 220px;
+  min-height: 90px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  touch-action: pan-y;
+}
+.ar-party-extra-empty { margin: auto; color: var(--ew-dim); }
+.ar-party-extra-row {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--ew-text);
+  font: inherit;
+  text-align: left;
+}
+button.ar-party-extra-row { cursor: pointer; }
+.ar-party-extra-row.is-on { border-color: var(--ew-gold); background: rgba(201, 165, 90, 0.16); }
+.ar-party-extra-line { display: flex; justify-content: space-between; gap: 6px; }
+.ar-party-extra-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ar-party-extra-tag { flex: none; color: var(--ew-gold-hi); font-weight: 600; }
+.ar-party-extra-sub { color: var(--ew-dim); }
+.ar-party-extra-member { padding: 1px 6px 1px 16px; color: var(--ew-dim); }
+.ar-party-extra-chip {
+  position: fixed;
+  left: 192px;   /* right of the pet HUD */
+  top: 150px;
+  z-index: var(--z-world-overlays);
+  padding: 5px 10px;
+  border: 1px solid rgba(201, 165, 90, 0.45);
+  border-radius: 3px;
+  background: rgba(15, 13, 11, 0.82);
+  color: #e3c47e;
+  font: 600 11px/1.2 -apple-system, "Segoe UI", Inter, sans-serif;
+  cursor: pointer;
+}
+/* right of the buff icons, above the chat lines */
+body.mobile-mode .ar-party-extra-chip { left: calc(env(safe-area-inset-left, 0px) + 150px); top: 56px; }
+/* above the touch controls, and short enough to scroll inside on a phone held sideways */
+body.mobile-mode .ar-party-extra.ew-wnd { z-index: var(--z-mobile-window); max-height: calc(100dvh - 48px); }
+body.mobile-mode .ar-party-extra .ar-party-extra-btn,
+body.mobile-mode .ar-party-extra .ar-party-extra-input { min-height: 32px; }

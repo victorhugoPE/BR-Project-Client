@@ -1,0 +1,8 @@
+{
+  "name": "br-project-client-verificacao",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": { "barreira": "node barreira.mjs", "test": "node --test testes/*.test.mjs" },
+  "dependencies": { "esbuild": "0.28.2", "pngjs": "7.0.0", "puppeteer-core": "25.4.0" }
+}

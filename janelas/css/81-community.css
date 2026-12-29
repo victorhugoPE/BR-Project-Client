@@ -1,0 +1,18 @@
+/* community board, petition, maps, calculator and guides. Everything here hangs from .ar-community or .ar-community-* */
+.ar-community-board .npc-html-scroll { -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
+.ar-community-board textarea.npc-edit { outline: 1px solid rgba(201, 165, 90, 0.45); outline-offset: -1px; background-color: rgba(0, 0, 0, 0.35); }
+.ar-community-petition .ew-body { padding: 10px 14px 14px; overflow-y: auto; }
+.ar-community-form { display: grid; gap: 8px; }
+.ar-community-form[hidden] { display: none; }
+.ar-community-form p { margin: 0; }
+.ar-community-form :is(select, textarea) {
+  box-sizing: border-box; width: 100%; padding: 6px 8px; border: 1px solid var(--ew-gold-line); border-radius: 2px;
+  background: rgba(0, 0, 0, 0.45); color: var(--ew-text); font: inherit; resize: none; user-select: text;
+}
+.ar-community-btn {
+  padding: 8px; border: 1px solid var(--ew-gold-line); border-radius: 2px;
+  background: rgba(201, 165, 90, 0.08); color: var(--ew-text); font: inherit; cursor: pointer;
+}
+.ar-community-btn:hover { border-color: var(--ew-gold); background: rgba(201, 165, 90, 0.18); }
+.ar-community-btn.is-main { border-color: var(--ew-gold); color: var(--ew-gold-hi); }
+body.mobile-mode .ar-community-btn { min-height: 36px; }

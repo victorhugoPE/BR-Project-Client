@@ -1,0 +1,58 @@
+
+/* Settings panel.
+   #charsheet-panel used to share these rules — a 300px rounded translucent
+   card, hand-styled, which is what made Alt+T read as a web panel instead of
+   a retail window. Alt+T is now DetailStatusWnd (js/ui/detailstatuswnd.js),
+   built on L2Window from the mined 256x335 geometry, so the element keeps no
+   styling of its own: js/charsheet.js empties it and keeps it only as the
+   `visible` flag main.js still reads. #settings-panel is AUTHORED and stays
+   authored — it has no retail counterpart in the xdat. */
+#charsheet-panel { display: none !important; }
+#settings-panel {
+  position: fixed; right: 12px; top: 60px; z-index: var(--z-panel); width: 300px;
+  display: none; border-radius: 8px; padding: 8px 12px 12px;
+  background: rgba(10,12,17,.88); border: 1px solid #3a4254;
+  font: 12px -apple-system, sans-serif; color: #cfd4de;
+}
+#settings-panel.visible { display: block; }
+/* .sheet-cols / .sheet-sub / .sheet-gear are gone with the authored panel:
+   the retail window has no stat tables and no equipped-gear list. */
+.settings-note { color: #8a93a5; margin: 0 0 8px; }
+.settings-note b { color: #e6eaf2; }
+.deviceid-row { display: flex; gap: 6px; align-items: center; }
+.deviceid-row code {
+  flex: 1; padding: 4px 6px; border-radius: 4px; background: #161a22;
+  color: #9ce8a9; font-size: 10px; word-break: break-all;
+}
+#deviceid-copy {
+  padding: 4px 12px; border-radius: 4px; border: 1px solid #c9a959;
+  background: #241f14; color: #c9a959; cursor: pointer; font: inherit;
+}
+#settings-btn {
+  pointer-events: auto; background: none; border: none; color: #8a93a5;
+  font-size: 14px; cursor: pointer; padding: 0 2px;
+}
+
+/* ==========================================================================
+   OptionWnd (js/ui/optionwnd.js) — layout do print de referência do dono
+   (2026-12-12): lateral com busca + ALL/CHANGED + categorias "N changed",
+   seções douradas com linha, linhas nome/descrição/controle, rodapé com
+   status e "Restore page defaults". Fundo/borda/sombra/opacidade vêm do
+   .brpc-wnd (regra de ouro).
+   ========================================================================== */
+#l2-optionwnd {
+  --ow-gold: #c9a55a;
+  --ow-gold-dim: rgba(201, 165, 90, 0.55);
+  --ow-text: #ece4d1;
+  --ow-dim: #a29c8e;
+  --ow-line: rgba(201, 165, 90, 0.18);
+  --ow-field: rgba(0, 0, 0, 0.45);
+  position: fixed;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--ow-text);
+  font-family: -apple-system, "Segoe UI", sans-serif;
+  font-size: 12px;
+  user-select: none;
+}
+#l2-optionwnd button { font-family: inherit; }

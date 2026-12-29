@@ -1,0 +1,96 @@
+
+/* ==========================================================================
+   REGRA DE OURO — Padrão de janela cliente (.brpc-wnd, ver js/ui/wnd-standard.js)
+   Toda janela nova usa este fundo, borda, raio e sombra. Em repouso fica
+   translúcida (não atrapalha o jogo); ao clicar/tocar fica 100% ativa.
+   Vale igual para desktop e mobile.
+   ========================================================================== */
+:root {
+  --brpc-wnd-bg: rgba(14, 16, 20, 0.86);
+  --brpc-wnd-border: rgba(255, 255, 255, 0.08);
+  --brpc-wnd-radius: 4px;
+  --brpc-wnd-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.65);
+  --brpc-wnd-idle-opacity: 0.75;
+}
+
+.brpc-wnd {
+  background: var(--brpc-wnd-bg) !important;
+  border: 1px solid var(--brpc-wnd-border) !important;
+  border-radius: var(--brpc-wnd-radius) !important;
+  box-shadow: var(--brpc-wnd-shadow) !important;
+  opacity: var(--brpc-wnd-idle-opacity) !important;
+  transition: opacity 0.25s ease !important;
+  box-sizing: border-box;
+}
+
+.brpc-wnd.is-active,
+.brpc-wnd.is-selected,
+.brpc-wnd:focus-within {
+  opacity: 1 !important;
+}
+
+/* Variante HUD sem painel: mantém o comportamento (opacidade/ativação), sem fundo, borda ou sombra da caixa. */
+.brpc-wnd.brpc-wnd--bare {
+  background: transparent !important;
+  border: none !important; /* sem borda: não desloca o conteúdo posicionado */
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* ==========================================================================
+   Mobile Responsive Window Layouts & Opacity (Chat, Status, Buffs)
+   Padrão Moderno e Minimalista de Sombra e Fundo
+   ========================================================================== */
+
+:root {
+  --l2-mobile-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.50), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
+}
+
+body.mobile-mode .silent-dark,
+body.mobile-mode .l2wnd {
+  box-shadow: var(--l2-mobile-shadow) !important;
+}
+
+@media (max-width: 900px) {
+  .silent-dark,
+  .l2wnd {
+    box-shadow: var(--l2-mobile-shadow) !important;
+  }
+}
+
+/* ==========================================================================
+   Padronização Universal de Janelas Modais/Painéis no Mobile
+   Centralização na área útil, respeito à safe-area e hitboxes táteis acessíveis
+   ========================================================================== */
+body.mobile-mode .l2wnd:not(#l2-statuswnd):not(#l2-abnormalwnd):not(#l2-targetstatuswnd):not(#l2-inventorywnd) {
+  max-width: calc(100vw - max(20px, 2 * env(safe-area-inset-left, 0px))) !important;
+  max-height: calc(100dvh - max(20px, 2 * env(safe-area-inset-bottom, 0px))) !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  z-index: var(--z-mobile-window) !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.85), 0 0 1px rgba(56, 189, 248, 0.4) !important;
+}
+
+/* Área de toque expandida (mínimo 40~44px) para botões de fechar no mobile */
+body.mobile-mode .l2wnd .l2wnd-bar .silent-close,
+body.mobile-mode .l2wnd .l2wnd-bar div[style*="cursor: pointer"],
+body.mobile-mode .target-close-btn {
+  min-width: 24px;
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+}
+
+body.mobile-mode .l2wnd .l2wnd-bar .silent-close::before,
+body.mobile-mode .l2wnd .l2wnd-bar div[style*="cursor: pointer"]::before,
+body.mobile-mode .target-close-btn::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  bottom: -10px;
+  left: -10px;
+  right: -10px;
+}

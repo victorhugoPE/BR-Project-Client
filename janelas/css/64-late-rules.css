@@ -1,0 +1,103 @@
+/* fechar do inventário mobile: o mesmo ✕ dourado da janela Personagem */
+#l2-inventorywnd .sc-close-btn {
+  position: absolute; right: 8px; top: calc(5px + env(safe-area-inset-top));
+  width: 34px; height: 26px; border-radius: 2px;
+  border: 1px solid rgba(201, 165, 90, 0.45);
+  background: rgba(10, 9, 7, 0.7);
+  color: var(--ew-text);
+  font: 400 14px/1 -apple-system, "Segoe UI", sans-serif;
+  box-shadow: none;
+}
+
+/* Inventário mobile: "Abrir baú" nos baús Start Pack (inventorywnd.js) com o
+   visual do botão Entrar do login — moldura dourada dupla + textura
+   ui/branding/login-btn-flow-seamless.png correndo em duas camadas. */
+.sc-popup-action-btn.is-chest {
+  /* mesmo tamanho do botão normal (padding 6px 14px, 11px); só o visual muda */
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  --cta-h: 24px;
+  border: 1px solid #d9b96f;
+  background: linear-gradient(180deg, #5d4519 0%, #3d2c0e 55%, #2a1e09 100%);
+  box-shadow: 0 0 0 2px #0b0a08, 0 0 0 3px rgba(126, 101, 56, .55);
+  color: #fff7e2;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 8px rgba(40, 24, 0, .85);
+}
+.sc-popup-action-btn.is-chest::before,
+.sc-popup-action-btn.is-chest::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-under);
+  width: calc(100% + var(--flow-tile));
+  background: url('../ui/branding/login-btn-flow-seamless.png?v=2') 0 100% / var(--flow-tile) var(--flow-h) repeat-x;
+  pointer-events: none;
+  animation: login-cta-flow var(--flow-time) linear infinite;
+}
+.sc-popup-action-btn.is-chest::before { --flow-h: 100%; --flow-tile: calc(5 * var(--cta-h)); --flow-time: 18s; }
+.sc-popup-action-btn.is-chest::after { --flow-h: 170%; --flow-tile: calc(8.5 * var(--cta-h)); --flow-time: 30s; opacity: .7; animation-delay: -12s; }
+.sc-popup-action-btn.is-chest:active { transform: translateY(1px); filter: brightness(1.15); }
+body.mobile-mode #wheel-autofarm-fx {
+  /* sem transform: senão o anel (position: fixed) seria relativo a esta caixa */
+  transform: none !important;
+  display: block;
+  background: none !important;
+  pointer-events: none !important;
+  z-index: var(--z-consumables) !important;
+}
+#wheel-autofarm-fx .waf-ring {
+  /* em cima do ATK, onde quer que a roda esteja (mobile-controls _setupCanvas) */
+  position: fixed;
+  left: calc(var(--l2-core-x, 0px) - var(--l2-core-d, 83px) / 2);
+  top: calc(var(--l2-core-y, 0px) - var(--l2-core-d, 83px) / 2);
+  width: var(--l2-core-d, 83px); height: var(--l2-core-d, 83px);
+  border-radius: 50%; opacity: 0; transition: opacity .25s ease;
+}
+#wheel-autofarm-fx.is-pending .waf-ring { opacity: .45; }
+#wheel-autofarm-fx.is-on .waf-ring { opacity: 1; }
+#wheel-autofarm-fx .waf-ring::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  /* azul da onda/pulso do toque no medalhão (mobile-controls.js, 120-140,200-210,255):
+     base contínua fraca + dois brilhos girando */
+  background: conic-gradient(from 0deg, rgba(120, 200, 255, .3) 0deg, rgba(190, 232, 255, 1) 60deg,
+    rgba(120, 200, 255, .3) 120deg, rgba(120, 200, 255, .3) 180deg, rgba(190, 232, 255, 1) 240deg,
+    rgba(120, 200, 255, .3) 300deg);
+  -webkit-mask: radial-gradient(circle closest-side, transparent 80%, #000 84%, #000 95%, transparent 99%);
+  mask: radial-gradient(circle closest-side, transparent 80%, #000 84%, #000 95%, transparent 99%);
+  filter: drop-shadow(0 0 5px rgba(140, 210, 255, 0.85));
+  /* gira sempre, em fase com o anel do V da loja (main.js alinha o startTime) */
+  animation: vstore-ring 3s linear infinite;
+}
+
+/* Nomes, títulos e níveis acima de personagens e monstros (js/nameplates.js).
+   Inter, fonte variável (subconjunto latino), SIL OFL (ui/fonts/OFL.txt). */
+@font-face {
+  font-family: 'Inter';
+  src: url('/ui/fonts/Inter-latin-VF.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Números de dano, crítico, EXP e SP: a fonte da Silent Dark (Lineage2.ttf, 14 pt = 18,67 px),
+   reduzida às letras latinas (30 KB em vez de 3,8 MB) por tools/dat/build_zonename.py. */
+@font-face {
+  font-family: 'Lineage2';
+  src: url('/ui/font/Lineage2-latin.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Títulos dourados (--ew-serif, --cs-serif, --login-display) e nomes de cidade no mapa.
+   Google Fonts, licença OFL (ui/fonts/OFL-Cinzel.txt). Só tem maiúsculas: não usar em texto corrido. */
+@font-face {
+  font-family: 'Cinzel';
+  src: url('/ui/fonts/Cinzel-latin-VF.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+}

@@ -1,0 +1,132 @@
+
+#asset-metrics {
+  display: none;
+  position: fixed; left: 10px; bottom: 10px; z-index: var(--z-diagnostics);
+  max-width: min(92vw, 560px); padding: 6px 9px;
+  color: #d7e3ef; background: rgba(8, 12, 18, .86);
+  border: 1px solid rgba(56, 189, 248, .35); border-radius: 5px;
+  font: 11px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+  pointer-events: none; white-space: pre-wrap;
+}
+#asset-metrics.visible { display: block; }
+
+/* The full dev bar (Backquote twice, ?dev=1). main.js leaves dev-visible on for
+   the player's mini default too and only hides .brand inline there, so that
+   inline style is what tells the two apart.
+   z 40, above the WndMgr windows: the sourced StatusWnd dock (444,0 —
+   WindowsInfo.ini) overlaps this dev-only strip otherwise. */
+#hud.dev-visible:has(> .brand:not([style*="display: none"])) {
+  position: fixed; top: 0; left: 0; right: 0; z-index: var(--z-dev-bar);
+  display: flex; align-items: center; gap: 14px;
+  padding: 8px 14px;
+  font: 13px/1.4 -apple-system, "Segoe UI", sans-serif;
+  color: #cfd4de;
+  background: linear-gradient(rgba(8,10,14,.85), rgba(8,10,14,0));
+  pointer-events: none;
+}
+#hud .brand { font-weight: 600; color: #c9a959; letter-spacing: .04em; }
+#hud label { pointer-events: auto; display: flex; align-items: center; gap: 6px; }
+#hud select {
+  background: #161a22; color: #cfd4de; border: 1px solid #333a48;
+  border-radius: 4px; padding: 3px 6px; font: inherit;
+}
+#status { margin-left: auto; color: #8a93a5; font-size: 12px; }
+
+#help {
+  position: fixed; bottom: 203px; left: 50%; transform: translateX(-50%);
+  z-index: var(--z-hud-pill); padding: 3px 8px 3px 10px; border-radius: 10px;
+  font: 11px -apple-system, "Segoe UI", sans-serif; color: #6f7789;
+  background: rgba(10,12,17,.45); pointer-events: none;
+  display: flex; align-items: center; gap: 8px;
+  white-space: nowrap;   /* else the 50% offset caps shrink-to-fit and wraps */
+}
+/* bottom:203 = directly above the ChatWnd (187 tall docked at bottom:8):
+   at bottom:52 the pill sat inside the chat's band and overlapped the tab
+   row (audit B11) */
+#help.hidden { display: none; }
+#help-close {
+  pointer-events: auto; cursor: pointer; border: 0; background: none;
+  color: #565e70; font: inherit; padding: 0 2px;
+}
+#help-close:hover { color: #c9a959; }
+
+#loading {
+  /* Above every game window (10007..999999); see js/loading-curtain.js. */
+  position: fixed; inset: 0; z-index: var(--z-loading);
+  /* One loading screen (owner 2026-12-18): key art, the V, one line, a bar.
+     The reconnect screen (#login-resume, index.html) wears the same look. */
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  gap: 12px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 9vh);
+  background: #0b0d12 url('../ui/branding/loading-bg.webp') center 30% / cover no-repeat;
+  color: #e6d7ae; letter-spacing: .08em; text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
+  font: 13px -apple-system, "Segoe UI", sans-serif;
+  /* Raising is instant (same frame as the teleport); only lowering fades. */
+  transition: none;
+}
+#loading::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  /* art darkened as a whole so the Valliance name stands out (owner 2026-12-19),
+     deeper at the bottom where the text sits */
+  background: linear-gradient(to top, rgba(5, 6, 9, .95) 0%, rgba(5, 6, 9, .72) 30%, rgba(5, 6, 9, .5) 60%, rgba(5, 6, 9, .42) 100%);
+}
+#loading > * { position: relative; }
+/* the Valliance wordmark (same file as the login), shared with #login-resume */
+.ld-logo {
+  width: min(260px, 42vw); height: auto; margin-bottom: 6px;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .85)) drop-shadow(0 0 14px rgba(234, 179, 8, .28));
+}
+#loading > .ld-logo { animation: ld-logo-glow 3.2s ease-in-out infinite; }
+@keyframes ld-logo-glow {
+  0%, 100% { filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .85)) drop-shadow(0 0 14px rgba(234, 179, 8, .28)); }
+  50% { filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .85)) drop-shadow(0 0 26px rgba(245, 200, 110, .6)); }
+}
+/* gold bar shared with #login-resume: thin, the login buttons' gold */
+.ld-bar {
+  width: min(320px, 62vw); height: 3px; border-radius: 2px; overflow: hidden;
+  background: rgba(255, 255, 255, .12); box-shadow: 0 0 0 1px rgba(0, 0, 0, .45);
+}
+.ld-bar > i {
+  display: block; height: 100%; width: 0;
+  background: linear-gradient(90deg, #8c6a2e, #e3c47e 60%, #fff1c9);
+  box-shadow: 0 0 8px rgba(227, 196, 126, .7);
+  transition: width .35s ease-out;
+}
+.ld-bar--busy > i { width: 35%; animation: ld-busy 1.4s ease-in-out infinite; }
+@keyframes ld-busy { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+@media (prefers-reduced-motion: reduce) {
+  #loading > .ld-logo, .ld-bar--busy > i { animation: none; }
+}
+#loading.hidden {
+  opacity: 0; pointer-events: none; visibility: hidden;
+  /* Finish the existing fade, then remove stale progress from visibility/AX. */
+  transition: opacity .4s, visibility 0s .4s;
+}
+#loading .loading-error {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  max-width: min(420px, 90vw); text-align: center; color: #d6a0a0;
+}
+#loading .loading-error button {
+  padding: 6px 16px; border: 1px solid #c9a959; border-radius: 3px;
+  background: #1a1e28; color: #e0d6b8; font: inherit; cursor: pointer;
+  pointer-events: auto;
+}
+.spin {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 3px solid #2a3140; border-top-color: #c9a959;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+#online-label { pointer-events: auto; cursor: pointer; }
+#online-label input { accent-color: #c9a959; cursor: pointer; }
+#settings-btn:hover { color: #c9a959; }
+
+/* One-time discoverability nudge for the dev bar (Backquote). */
+#dev-hint {
+  position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+  z-index: var(--z-window-raised); padding: 6px 14px; border-radius: 4px;
+  background: rgba(10,12,17,.85); border: 1px solid #3a4254;
+  color: #c9a959; font: 12px -apple-system, "Segoe UI", sans-serif;
+  pointer-events: none; transition: opacity .8s;
+}
+#dev-hint.fade { opacity: 0; }

@@ -1,0 +1,56 @@
+/* alliance, wars, crests, titles, ranks and clan skills. Everything here hangs from .ar-clan-extra or .ar-clan-extra-* */
+
+.ar-clan-extra-wnd { display: flex; flex-direction: column; gap: 6px; padding: 8px; overflow: hidden; }
+.ar-clan-extra-members { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.ar-clan-extra-members[hidden], .ar-clan-extra-pane[hidden] { display: none; }
+.ar-clan-extra-actions { display: flex; gap: 4px; flex: none; }
+.ar-clan-extra-actions > * { flex: 1; }
+
+.ar-clan-extra-tabs { display: flex; flex-wrap: wrap; gap: 3px; flex: none; }
+.ar-clan-extra-tab, .ar-clan-extra-btn {
+  font: 600 11px/1.2 -apple-system, "Segoe UI", sans-serif;
+  color: #e8dcc0; background: rgba(12, 11, 9, 0.75); border: 1px solid rgba(201, 165, 90, 0.25);
+  border-radius: 3px; padding: 5px 7px; cursor: pointer;
+}
+.ar-clan-extra-tab { flex: 1 0 auto; }
+.ar-clan-extra-tab-on { color: #f0c66a; border-color: rgba(201, 165, 90, 0.8); background: rgba(201, 165, 90, 0.16); }
+.ar-clan-extra-btn:disabled { opacity: 0.4; cursor: default; }
+.ar-clan-extra-btn-danger { color: #eaa39a; }
+
+.ar-clan-extra-pane {
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: #d9ccad;
+}
+.ar-clan-extra-pane > * { flex: none; }
+.ar-clan-extra-head { color: #f0c66a; font-weight: 700; border-bottom: 1px solid rgba(201, 165, 90, 0.25); padding: 4px 0 2px; }
+.ar-clan-extra-note, .ar-clan-extra-dim { color: #a3957a; }
+.ar-clan-extra-row, .ar-clan-extra-item { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.ar-clan-extra-item { padding: 3px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.ar-clan-extra-item > b { margin-right: auto; color: #f2e8d0; }
+.ar-clan-extra-item > .ar-clan-extra-dim { flex: 1; }
+.ar-clan-extra-input {
+  flex: 1; min-width: 0; font-size: 12px; color: #f2e8d0; background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(201, 165, 90, 0.3); border-radius: 3px; padding: 4px 6px; user-select: text;
+}
+.ar-clan-extra-file { font-size: 11px; color: #a3957a; max-width: 100%; }
+.ar-clan-extra-crest { width: 48px; height: auto; image-rendering: pixelated; border: 1px solid rgba(201, 165, 90, 0.4); }
+.ar-clan-extra-privs { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; }
+.ar-clan-extra-check { display: flex; gap: 5px; align-items: center; }
+.ar-clan-extra-skill { display: flex; gap: 8px; align-items: flex-start; }
+.ar-clan-extra-icon { width: 32px; height: 32px; flex: none; background: rgba(0, 0, 0, 0.5); }
+.ar-clan-extra-skill-text { display: flex; flex-direction: column; }
+
+/* mobile: the page already scrolls, buttons big enough to touch */
+@media (pointer: coarse) {
+  .ar-clan-extra-tab, .ar-clan-extra-btn { min-height: 36px; }
+  .ar-clan-extra-input { min-height: 34px; font-size: 16px; }
+}
+
+/* alliance invitation */
+.ar-clan-extra-ask { position: fixed; }
+.ar-clan-extra-ask .ar-clan-extra-row { justify-content: center; padding-top: 10px; }
+
+/* crests at the left of a name plate */
+.ar-clan-extra-crests { position: absolute; right: 100%; top: 50%; margin: -6px 3px 0 0; display: flex; gap: 2px; }
+.ar-clan-extra-crests img { height: 12px; image-rendering: pixelated; }
+.ar-clan-extra-crests-shift { margin-right: 21px; }
