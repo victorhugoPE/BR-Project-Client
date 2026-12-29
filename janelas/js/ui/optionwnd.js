@@ -400,7 +400,7 @@ export class OptionWnd {
   _paintStatus(fps) {
     const w = window.__world;
     const parts = [`<b>${fps || '—'}</b> fps`];
-    if (w?.renderer) parts.push(w.renderer.isWebGPURenderer ? 'WebGPU' : 'WebGL');
+    if (w?.renderer) parts.push('WebGPU');
     const all = w?.entities?.all?.();
     if (all) parts.push(`NPCs <b>${all.filter(e => e.kind === 'npc').length}</b>`);
     this.statusEl.innerHTML = parts.join('<span class="ow-sep">|</span>');

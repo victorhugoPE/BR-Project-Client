@@ -81,3 +81,14 @@ test('a escolha já gravada nas três chaves não dá erro nem se perde', async 
   const gravado = JSON.parse(localStorage.getItem('brpc_options'));
   assert.deepEqual([...SEM_EFEITO, 'damageFloats'].map(k => gravado[k]), [false, true, false, false]);
 });
+
+test('o rodapé das opções diz WebGPU, o único desenho do jogo', async t => {
+  const { OptionWnd } = await modulo('js/ui/optionwnd.js');
+  const antes = globalThis.window;
+  t.after(() => { globalThis.window = antes; });
+  globalThis.window = { __world: { renderer: { shadowMap: { enabled: false } } } };
+  const eu = { statusEl: {} };
+  OptionWnd.prototype._paintStatus.call(eu, 60);
+  assert.match(eu.statusEl.innerHTML, /WebGPU/);
+  assert.doesNotMatch(eu.statusEl.innerHTML, /WebGL/);
+});
